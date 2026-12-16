@@ -461,9 +461,23 @@
       }
     }
   </style>
+  <meta name="description" content="Классические длинные и короткие нарды с ИИ и игрой вдвоём — работает офлайн!" />
+  <meta property="og:title" content="Нарды — Длинные и Короткие" />
+  <meta property="og:description" content="Классические длинные и короткие нарды с ИИ и игрой вдвоём — работает офлайн!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://glotoff.github.io/nardy/" />
+  <meta property="og:image" content="https://glotoff.github.io/nardy/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:type" content="image/png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Нарды — Длинные и Короткие" />
+  <meta name="twitter:description" content="Классические длинные и короткие нарды с ИИ и игрой вдвоём!" />
+  <meta name="twitter:image" content="https://glotoff.github.io/nardy/og-image.png" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -604,30 +618,7 @@
     (() => {
       'use strict';
 
-      // --- Dynamic PWA Manifest & Offline Registration ---
-      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#221710"/><rect x="28" y="28" width="456" height="456" rx="74" fill="none" stroke="#e4b45c" stroke-width="18"/><circle cx="185" cy="185" r="78" fill="#f4ead5" stroke="#cbb793" stroke-width="12"/><circle cx="327" cy="327" r="78" fill="#1d1a18" stroke="#6f6255" stroke-width="12"/></svg>`;
-      const iconDataUri = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(iconSvg)));
-      try {
-        const manifest = {
-          name: 'Нарды — Длинные и Короткие',
-          short_name: 'Нарды',
-          description: 'Классические длинные и короткие нарды с ИИ и игрой вдвоём',
-          start_url: '.',
-          display: 'standalone',
-          background_color: '#140e0a',
-          theme_color: '#1e140d',
-          icons: [
-            { src: iconDataUri, sizes: '192x192', type: 'image/svg+xml' },
-            { src: iconDataUri, sizes: '512x512', type: 'image/svg+xml' }
-          ]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        const link = document.createElement('link');
-        link.rel = 'manifest';
-        link.href = URL.createObjectURL(blob);
-        document.head.appendChild(link);
-      } catch (e) {}
-
+      // --- PWA Install Prompt ---
       let deferredInstallPrompt = null;
       const installBtn = document.getElementById('installBtn');
       window.addEventListener('beforeinstallprompt', (e) => {
