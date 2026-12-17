@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes" />
+  <meta name="theme-color" content="#0f4c5c" id="themeColorMeta" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TH RoadTrip" />
+  <meta name="description" content="Hua Hin to Chiang Mai 3-day road trip tracker with live GPS, distance/ETA, daily plans, and offline fallback." />
+  <title>Hua Hin → Chiang Mai · Road Trip</title>
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <style>
+    :root {
+      --bg: #f3f6f8;
+      --surface: #ffffff;
+      --surface-2: #eef2f5;
+      --text: #10202b;
+      --muted: #526471;
+      --border: #d9e2e8;
+      --primary: #0f4c5c;
+      --primary-2: #127475;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --danger: #dc2626;
+      --ok: #059669;
+      --ok-soft: #d1fae5;
+      --gps-blue: #2563eb;
+      --shadow: 0 2px 10px rgba(16, 32, 43, 0.08);
+      --radius: 16px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bot: env(safe-area-inset-bottom, 0px);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0c141a;
+      --surface: #15212a;
+      --surface-2: #1d2d38;
+      --text: #edf2f6;
+      --muted: #9eb0bd;
+      --border: #263946;
+      --primary: #1a6d80;
+      --primary-2: #1e8d8e;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.16);
+      --shadow: 0 3px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
+      overscroll-behavior-y: contain;
+    }
+
+    /* Top App Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: var(--primary);
+      color: #fff;
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand {
+      min-width: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand .sub {
+      font-size: 11.5px;
+      opacity: 0.86;
+      margin-top: 1px;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .icon-btn:active { transform: scale(0.96); }
+    .icon-btn.gps-active {
+      background: #2563eb;
+      border-color: #93c5fd;
+    }
+    .icon-btn.gps-error {
+      background: #b91c1c;
+      border-color: #fca5a5;
+    }
+
+    /* Day tabs */
+    .day-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 9px;
+    }
+    .day-tab {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.9);
+      border-radius: 10px;
+      padding: 6px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .day-tab .dt-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .day-tab .dt-date {
+      display: block;
+      font-size: 10.5px;
+      opacity: 0.85;
+    }
+    .day-tab.active {
+      background: #fff;
+      color: #0f4c5c;
+      border-color: #fff;
+    }
+    .day-tab.active .dt-date { opacity: 0.8; }
+
+    /* Main Container */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 12px calc(86px + var(--safe-bot));
+    }
+
+    /* Install Banner */
+    .banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(217, 119, 6, 0.3);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .banner.show { display: flex; }
+    .banner button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Offline chip */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .dot.live { background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25); }
+    .dot.sim { background: #f59e0b; }
+    .dot.off { background: #ef4444; }
+
+    /* Next Destination Hero Card */
+    .hero {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 14px;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 5px;
+      background: linear-gradient(180deg, var(--accent), var(--primary-2));
+    }
+    .hero-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-left: 4px;
+    }
+    .hero-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+    .hero-title {
+      margin: 0;
+      font-size: 18.5px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+    }
+    .hero-meta {
+      margin-top: 3px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0 10px 4px;
+    }
+    .metric {
+      background: var(--surface-2);
+      border-radius: 11px;
+      padding: 8px 9px;
+      text-align: center;
+    }
+    .metric .m-val {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.15;
+    }
+    .metric .m-lbl {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .route-source {
+      margin: 0 0 10px 4px;
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .hero-actions {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr auto;
+      gap: 7px;
+      margin-left: 4px;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-ok {
+      background: var(--ok);
+      color: #fff;
+      border-color: var(--ok);
+    }
+    .btn-ghost {
+      padding: 10px;
+      background: transparent;
+    }
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 9px;
+      font-weight: 600;
+    }
+
+    /* Map Card */
+    .map-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .map-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .map-controls {
+      display: flex;
+      gap: 6px;
+    }
+    #map {
+      width: 100%;
+      height: 290px;
+      background: var(--surface-2);
+      transition: height 0.2s ease;
+    }
+    #map.expanded { height: 62vh; max-height: 520px; }
+    .map-fallback {
+      display: none;
+      padding: 20px 14px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .leaflet-popup-content-wrapper {
+      border-radius: 12px;
+    }
+    .leaflet-popup-content {
+      margin: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.35;
+    }
+
+    /* Day Summary + Progress */
+    .day-summary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .ds-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .ds-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .ds-stats {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .progress-track {
+      height: 7px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary-2), var(--ok));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+      width: 0%;
+    }
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 9px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill-toggle {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-toggle.on {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Stop Cards */
+    .stops-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .stop-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .stop-card.is-next {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.2), var(--shadow);
+    }
+    .stop-card.is-done {
+      opacity: 0.66;
+    }
+    .stop-card.is-optional {
+      border-style: dashed;
+    }
+    .stop-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .stop-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+      background: var(--primary);
+      color: #fff;
+      margin-top: 1px;
+    }
+    .stop-card.is-optional .stop-num {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1.5px solid var(--border);
+    }
+    .stop-card.is-next .stop-num {
+      background: var(--accent);
+      color: #fff;
+    }
+    .stop-card.is-done .stop-num {
+      background: var(--ok);
+      color: #fff;
+    }
+    .stop-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .stop-head-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .stop-time {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-2);
+    }
+    html[data-theme="dark"] .stop-time { color: #5eead4; }
+    .stop-dist {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .stop-name {
+      margin: 2px 0 3px;
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 5px;
+    }
+    .badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .badge.next { background: var(--accent-soft); color: var(--accent); }
+    .badge.opt { background: transparent; border: 1px solid var(--border); }
+    .badge.warn { background: rgba(220, 38, 38, 0.12); color: #dc2626; }
+    html[data-theme="dark"] .badge.warn { color: #fca5a5; }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .stop-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .stop-extra {
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .stop-extra strong { color: var(--text); }
+    .stop-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+    }
+
+    /* Checklist & Notes panel */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      margin-top: 12px;
+      box-shadow: var(--shadow);
+    }
+    .panel h2 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .check-item:last-child { border-bottom: none; }
+    .check-item input {
+      width: 18px;
+      height: 18px;
+      margin-top: 1px;
+      accent-color: var(--ok);
+      flex-shrink: 0;
+    }
+    .check-item.checked span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    /* Bottom quick bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 900;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px calc(8px + var(--safe-bot));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.08);
+    }
+    .bb-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 2px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .bb-btn span.ico { font-size: 18px; line-height: 1; }
+    .bb-btn.active { color: var(--primary); }
+    html[data-theme="dark"] .bb-btn.active { color: #5eead4; }
+
+    /* Views */
+    .view-hidden { display: none !important; }
+
+    /* Marker icons */
+    .pin-marker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-weight: 800;
+      font-size: 12px;
+      color: #fff;
+      border: 2.5px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    }
+    .pin-next {
+      background: #d97706 !important;
+      animation: pulseNext 1.6s infinite;
+    }
+    @keyframes pulseNext {
+      0% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.65), 0 2px 6px rgba(0,0,0,0.35); }
+      70% { box-shadow: 0 0 0 11px rgba(217, 119, 6, 0), 0 2px 6px rgba(0,0,0,0.35); }
+      100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0), 0 2px 6px rgba(0,0,0,0.35); }
+    }
+    .user-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.25), 0 2px 6px rgba(0,0,0,0.35);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <h1>Hua Hin → Chiang Mai</h1>
+        <div class="sub" id="clockSubtitle">Fri Dec 18 – Sun Dec 20, 2026 · 3 Days</div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="gpsBtn" type="button" title="Toggle Live GPS">
+          <span id="gpsBtnText">📍 GPS</span>
+        </button>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">🌙</button>
+      </div>
+    </div>
+    <nav class="day-tabs" aria-label="Trip days">
+      <button class="day-tab" data-day="1" type="button">
+        <span class="dt-label">Day 1</span>
+        <span class="dt-date">Fri Dec 18</span>
+      </button>
+      <button class="day-tab" data-day="2" type="button">
+        <span class="dt-label">Day 2</span>
+        <span class="dt-date">Sat Dec 19</span>
+      </button>
+      <button class="day-tab" data-day="3" type="button">
+        <span class="dt-label">Day 3</span>
+        <span class="dt-date">Sun Dec 20</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="banner" id="installBanner">
+      <span>Install on Android for quick home-screen &amp; offline access.</span>
+      <button id="installBtn" type="button">Install</button>
+    </div>
+
+    <div class="status-bar">
+      <div id="locStatus"><span class="dot"></span>GPS idle — tap <strong>GPS</strong> to track live location</div>
+      <div id="netStatus">Online</div>
+    </div>
+
+    <!-- PLAN VIEW -->
+    <section id="viewPlan">
+      <!-- Next Destination Hero -->
+      <article class="hero" id="heroCard">
+        <div class="hero-head">
+          <div>
+            <div class="hero-eyebrow" id="heroEyebrow">Next Destination</div>
+            <h2 class="hero-title" id="heroTitle">—</h2>
+            <div class="hero-meta" id="heroMeta">—</div>
+          </div>
+          <button class="btn btn-sm" id="refreshRouteBtn" type="button" title="Recalculate route">↻ ETA</button>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="m-val" id="heroDist">—</div>
+            <div class="m-lbl">Distance</div>
+          </div>
+          <div class="metric">
+            <div class="m-val" id="heroTime">—</div>
+            <div class="m-lbl">Drive Time</div>
+          </div>
+          <div class="metric">
+            <div class="m-val" id="heroEta">—</div>
+            <div class="m-lbl">Est. Arrival</div>
+          </div>
+        </div>
+
+        <div class="route-source">
+          <span id="routeSourceText">Turn on GPS or tap a stop's "From Here" to preview.</span>
+          <span id="gpsAccText"></span>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" id="heroNavBtn" href="#" target="_blank" rel="noopener">🧭 Navigate</a>
+          <button class="btn btn-ok" id="heroDoneBtn" type="button">✓ Mark Done</button>
+          <button class="btn btn-ghost" id="heroSkipBtn" type="button" title="Jump to next stop">⏭</button>
+        </div>
+      </article>
+
+      <!-- Interactive Map -->
+      <div class="map-card">
+        <div class="map-toolbar">
+          <span id="mapTitle">Route Map</span>
+          <div class="map-controls">
+            <button class="btn btn-sm" id="fitBtn" type="button">Fit</button>
+            <button class="btn btn-sm" id="centerMeBtn" type="button">Me</button>
+            <button class="btn btn-sm" id="expandMapBtn" type="button">Expand</button>
+          </div>
+        </div>
+        <div id="map"></div>
+        <div class="map-fallback" id="mapFallback">
+          Map tiles couldn't load offline — your daily plan, GPS coordinates, and estimated offline distances/times still work below.
+        </div>
+      </div>
+
+      <!-- Day Summary & Filters -->
+      <div class="day-summary">
+        <div class="ds-top">
+          <div class="ds-title" id="dsTitle">Day 1</div>
+          <div class="ds-stats" id="dsStats">—</div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="filter-row">
+          <button class="pill-toggle on" id="toggleOptionalBtn" type="button">Show optional swaps</button>
+          <button class="pill-toggle" id="simModeBtn" type="button">Test GPS from stop start</button>
+        </div>
+      </div>
+
+      <!-- Timeline Stop Cards -->
+      <div class="stops-list" id="stopsList"></div>
+    </section>
+
+    <!-- CHECKLIST VIEW -->
+    <section id="viewChecklist" class="view-hidden">
+      <div class="panel">
+        <h2>
+          <span>Family Trip Checklist</span>
+          <button class="btn btn-sm" id="resetChecksBtn" type="button">Reset</button>
+        </h2>
+        <div id="checklistItems"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Key Alerts &amp; Closed Sites</h2>
+        <div style="font-size:13px; color:var(--text); display:flex; flex-direction:column; gap:7px;">
+          <div><strong>Rama II / M82 (Fri Dec 18):</strong> Resurfacing continues until Dec 25; Route 4 to Nakhon Pathom avoids the worst bottleneck.</div>
+          <div><strong>Sunset:</strong> About <strong>5:50 PM</strong> each evening (17:51 in Nakhon Sawan &amp; Chiang Mai).</div>
+          <div><strong>Weather:</strong> Warm &amp; dry afternoons (32–36°C), cooler nights north (16–21°C). Bring light hoodies.</div>
+          <div><strong>Closed — skip:</strong> Baan Sao Nak (Lampang), Sanam Chandra Palace (Nakhon Pathom), Jesada Technik Museum, Bueng Boraphet Aquarium.</div>
+          <div><strong>Dhanabadee Ceramic Museum:</strong> Call <strong><a href="tel:+66612733344" style="color:var(--primary-2);">+66 61 273 3344</a></strong> before driving in on Sunday to confirm tour slot &amp; kiln firing/shipping.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOTELS & TOOLS VIEW -->
+    <section id="viewInfo" class="view-hidden">
+      <div class="panel">
+        <h2>Night 1 · Nakhon Sawan (Fri Dec 18)</h2>
+        <div style="font-size:13px; display:flex; flex-direction:column; gap:8px;">
+          <div><strong>Chateau De Bear Hotel</strong> — 24h check-in, private parking bays, breakfast typically included. Outside central traffic.</div>
+          <div><strong>HOP INN Nakhon Sawan</strong> — Renovated 2026, spacious free parking, near Paradise Park. No breakfast. <em>Note: book 2 rooms for 4 people.</em></div>
+          <div><strong>B2 Nakhon Sawan Premier</strong> — Central near eateries &amp; 7-Eleven. Free parking can fill up. No breakfast. <em>Book 2 rooms for 4 people.</em></div>
+          <div style="color:var(--muted); font-size:12px;">Always confirm 4-person / connecting-room capacity &amp; free cancellation on your booking app.</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Night 2 · Sukhothai Old Town (Sat Dec 19)</h2>
+        <div style="font-size:13px; display:flex; flex-direction:column; gap:8px;">
+          <div><strong>Sukhothai City Resort</strong> — 24h desk, quiet garden bungalows, breakfast, loaner bikes near ruins.</div>
+          <div><strong>Thai Thai Sukhothai Resort</strong> — Pool, classic Thai style, breakfast, 50 THB/day bikes (desk 07:00–21:00).</div>
+          <div><strong>Sukhothai Garden</strong> — 24h desk, breakfast, free bikes near Old Town eateries.</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Destination · Chiang Mai (Sun Dec 20)</h2>
+        <div style="font-size:13px;">
+          <strong>Baan Chai Thung Resort (Doi Saket)</strong> — 24h check-in, pool, restaurant.
+          <span style="display:block; color:var(--accent); font-weight:700; margin-top:4px;">Verify check-in date is Sun, Dec 20 (not Sat, Dec 19).</span>
+          <div style="margin-top:8px;">
+            <a class="btn btn-primary btn-sm" href="https://www.google.com/maps/dir/?api=1&destination=18.8585785,99.14033&travelmode=driving" target="_blank" rel="noopener">🧭 Navigate to Baan Chai Thung</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Trip Data &amp; Progress</h2>
+        <p style="margin:0 0 10px; font-size:12.5px; color:var(--muted);">
+          Completed stops, chosen next stop, checklist ticks, and theme preference are saved locally on this phone.
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm" id="resetTripBtn" type="button">Reset Completed Stops</button>
+          <button class="btn btn-sm" id="jumpTodayBtn" type="button">Auto-Select Today's Day</button>
+        </div>
+        <p style="margin:10px 0 0; font-size:11.5px; color:var(--muted);">
+          App works offline after first load (schedules, coordinates, and Haversine road estimates). Live road routing uses OSRM &amp; OpenStreetMap tiles when online. All distances shown in <strong>km</strong>.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-bar" aria-label="Bottom navigation">
+    <button class="bb-btn active" data-view="viewPlan" type="button"><span class="ico">🗺️</span><span>Today</span></button>
+    <button class="bb-btn" id="bbNextStop" type="button"><span class="ico">🎯</span><span>Next Stop</span></button>
+    <button class="bb-btn" data-view="viewChecklist" type="button"><span class="ico">✅</span><span>Checklist</span></button>
+    <button class="bb-btn" data-view="viewInfo" type="button"><span class="ico">🏨</span><span>Stays</span></button>
+  </nav>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // Verified coordinates collected from Google Maps routing data
+    const TRIP = {
+      1: {
+        date: "2026-12-18",
+        label: "Day 1 · Fri Dec 18",
+        routeTitle: "Hua Hin → Nakhon Sawan",
+        distanceNote: "454–462 km (~6 hr 38–46 min driving)",
+        stops: [
+          {
+            id: "d1-start",
+            name: "Depart Hua Hin (Route 4)",
+            time: "12:00",
+            lat: 12.5683747, lng: 99.9576888,
+            category: "Drive",
+            optional: false,
+            desc: "Roll out by noon on Route 4 north to bypass Rama II resurfacing delays.",
+            tip: "Top up fuel before leaving; pack chargers & hoodies."
+          },
+          {
+            id: "d1-chedi",
+            name: "Phra Pathom Chedi",
+            time: "14:30–15:15",
+            lat: 13.8203944, lng: 100.0599894,
+            category: "Temple",
+            optional: false,
+            hours: "7 AM–5 PM (outer grounds often to ~8 PM)",
+            fee: "~60 THB foreigner entry",
+            desc: "Thailand's towering 4th-century golden stupa & reclining Buddha hall.",
+            tip: "Cover shoulders & knees."
+          },
+          {
+            id: "d1-niagara",
+            name: "Niagara N Garden (Cafe Pick A)",
+            time: "15:30–16:30",
+            lat: 13.8469183, lng: 100.0188634,
+            category: "Cafe",
+            optional: false,
+            hours: "9 AM–6 PM or 10 AM–8 PM daily",
+            fee: "Free entry / ample parking",
+            desc: "Shortest detour (454 km total Day 1). Real parked airplane, waterfall pond & fusion food.",
+            tip: "Pick ONE afternoon cafe (Niagara, Bubble, or After the Rain)."
+          },
+          {
+            id: "d1-bubble",
+            name: "Bubble in the Forest Cafe (Swap)",
+            time: "15:30–16:30",
+            lat: 13.7893522, lng: 100.3059831,
+            category: "Cafe",
+            optional: true,
+            hours: "10 AM–9 PM daily",
+            fee: "Cash noted by visitors",
+            desc: "Maldives-style floating booths over turquoise water (462 km total Day 1).",
+            tip: "Walk-in waits can hit ~30 min; skip Niagara if visiting here."
+          },
+          {
+            id: "d1-rain",
+            name: "After the Rain Coffee (Swap)",
+            time: "15:30–16:30",
+            lat: 13.7831058, lng: 100.2691837,
+            category: "Cafe",
+            optional: true,
+            hours: "Check Facebook (typically closes 16:00–18:30)",
+            fee: "Drinks from ~80 THB, cash only",
+            desc: "Tropical canal setting with yellow rowboats under palm trees.",
+            tip: "Swap option in Sam Phran."
+          },
+          {
+            id: "d1-dragon",
+            name: "Wat Sam Phran · Dragon Tower (Wildcard)",
+            time: "15:45–16:15",
+            lat: 13.7358272, lng: 100.2153441,
+            category: "Landmark",
+            optional: true,
+            hours: "7 AM–6 PM",
+            fee: "Grounds free; ~80 THB tower",
+            desc: "17-story pink cylindrical tower wrapped in a giant dragon sculpture.",
+            tip: "Upper floors can be locked on weekdays (Fri). Pick this OR a cafe."
+          },
+          {
+            id: "d1-ns-hotel",
+            name: "Nakhon Sawan Overnight Check-In",
+            time: "20:00–20:30",
+            lat: 15.6979851, lng: 100.1164665,
+            category: "Hotel",
+            optional: false,
+            hours: "24-hour check-in (recommended picks)",
+            fee: "Free on-site parking",
+            desc: "Chateau De Bear, HOP INN Nakhon Sawan, or B2 Premier (2 rooms for 4 people).",
+            tip: "Set your exact booked hotel as destination in Google Maps."
+          },
+          {
+            id: "d1-ns-walk",
+            name: "Nakhon Sawan Walking Street (Optional)",
+            time: "20:30–21:30",
+            lat: 15.7035167, lng: 100.1421419,
+            category: "Market",
+            optional: true,
+            hours: "Fri–Sat ~6:00–9:30 PM",
+            fee: "Free entry",
+            desc: "Local riverside market on Attakavee Rd — casual fashion, crafts & snacks.",
+            tip: "Good quick stretch if you still have energy after check-in."
+          }
+        ]
+      },
+      2: {
+        date: "2026-12-19",
+        label: "Day 2 · Sat Dec 19",
+        routeTitle: "Nakhon Sawan → Sukhothai",
+        distanceNote: "270 km (~4 hr 19 min driving)",
+        stops: [
+          {
+            id: "d2-pasaan",
+            name: "Pasaan (Origin of Chao Phraya)",
+            time: "07:45–08:15",
+            lat: 15.70132, lng: 100.1427158,
+            category: "Viewpoint",
+            optional: false,
+            hours: "6 AM or 10 AM–8 PM (public park accessible)",
+            fee: "Free",
+            desc: "Sculptural modern riverside monument where northern rivers meet.",
+            tip: "Easy morning walk before leaving Nakhon Sawan."
+          },
+          {
+            id: "d2-khaonor",
+            name: "Khao Nor–Khao Kaew (Photo Stop)",
+            time: "08:45",
+            lat: 15.9416647, lng: 99.8768121,
+            category: "Nature",
+            optional: true,
+            hours: "Open 24 hours",
+            fee: "Free",
+            desc: "Jagged karst limestone peaks rising dramatically from flat rice fields.",
+            tip: "Watch for monkeys around parked cars."
+          },
+          {
+            id: "d2-khlonglan",
+            name: "Khlong Lan Waterfall",
+            time: "10:30–12:15",
+            lat: 16.129623, lng: 99.2746308,
+            category: "Waterfall",
+            optional: false,
+            hours: "8 AM–4:30 PM",
+            fee: "Cash: 200 THB adult / 100 child + car fee",
+            desc: "100 m rainforest cascade + nearby lunch. Pack swimwear & quick-dry towels.",
+            tip: "Check swimming status at gate (usually open in dry season); plain water only near falls."
+          },
+          {
+            id: "d2-no8",
+            name: "No.8 Coffee House (Kamphaeng Phet)",
+            time: "12:45–13:15",
+            lat: 16.4699598, lng: 99.5110704,
+            category: "Cafe",
+            optional: false,
+            hours: "Sat–Sun 8:30 AM–8:30 PM",
+            fee: "Cafe purchase",
+            desc: "Industrial raw-concrete cafe with an aesthetic 2nd-floor rooftop photo deck.",
+            tip: "Quick cool-down stop between waterfall and ruins."
+          },
+          {
+            id: "d2-kpp",
+            name: "Kamphaeng Phet Historical Park",
+            time: "13:30–14:45",
+            lat: 16.5080176, lng: 99.5182703,
+            category: "Heritage",
+            optional: false,
+            hours: "8:30 AM–4:30 PM",
+            fee: "~100–200 THB/zone (confirm combo)",
+            desc: "Quiet UNESCO laterite ruins — Walled City & Aranyik forest-zone elephant chedi.",
+            tip: "Easy to drive between outer ruin clusters."
+          },
+          {
+            id: "d2-sukhothai",
+            name: "Sukhothai Historical Park (Floodlit!)",
+            time: "16:00–19:30",
+            lat: 17.0187799, lng: 99.7064501,
+            category: "Heritage",
+            optional: false,
+            hours: "Sat Central Zone open until 9 PM (floodlit)",
+            fee: "200 THB Central; North/West 120 THB",
+            desc: "13th–14th c. royal capital lit up after sunset. Rent bikes (~50 THB/day + 10 THB) or e-bike/buggy.",
+            tip: "No cars in Central Zone; bring mosquito repellent & cover shoulders/knees at worship areas."
+          },
+          {
+            id: "d2-market",
+            name: "Mueang Kao Night Market",
+            time: "18:00–20:30",
+            lat: 17.0202503, lng: 99.7037967,
+            category: "Market",
+            optional: false,
+            hours: "Fri–Sun 4–9 PM",
+            fee: "Free entry (cash stalls)",
+            desc: "Relaxed dinner stroll just ~400 m from Sukhothai Historical Park entrance.",
+            tip: "Overnight in Old Sukhothai (City Resort / Thai Thai / Garden)."
+          }
+        ]
+      },
+      3: {
+        date: "2026-12-20",
+        label: "Day 3 · Sun Dec 20",
+        routeTitle: "Sukhothai → Chiang Mai",
+        distanceNote: "348 km (~5 hr 34 min driving)",
+        stops: [
+          {
+            id: "d3-sunrise",
+            name: "Sukhothai Sunrise Loop (Optional)",
+            time: "06:45–08:00",
+            lat: 17.0187799, lng: 99.7064501,
+            category: "Heritage",
+            optional: true,
+            hours: "Opens 6:30 AM",
+            fee: "Park fee / bike rental",
+            desc: "Quietest hour by the lotus ponds before breakfast and 09:00 checkout.",
+            tip: "Bring a light hoodie for cool morning air (~16–20°C)."
+          },
+          {
+            id: "d3-sawankha",
+            name: "Sawankhaworanayok National Museum",
+            time: "09:45–10:30",
+            lat: 17.3199741, lng: 99.8266183,
+            category: "Museum",
+            optional: false,
+            hours: "Wed–Sun 9 AM–4 PM",
+            fee: "Historically ~50 THB (verify)",
+            desc: "Shipwreck-recovered Sangkhalok celadon ceramics & maritime trade history.",
+            tip: "A/C break with parking & restrooms."
+          },
+          {
+            id: "d3-lampangluang",
+            name: "Wat Phra That Lampang Luang",
+            time: "13:45–14:30",
+            lat: 18.217308, lng: 99.3893462,
+            category: "Temple",
+            optional: false,
+            hours: "7:30 AM–5 PM",
+            fee: "Free (~40 THB donation)",
+            desc: "13th-century fortified Lanna temple with open teak viharn & pinhole-camera inverted shadow.",
+            tip: "Cover shoulders & knees."
+          },
+          {
+            id: "d3-dhanabadee",
+            name: "Dhanabadee Ceramic Workshop",
+            time: "15:00–16:30",
+            lat: 18.2803324, lng: 99.5127607,
+            category: "Workshop",
+            optional: false,
+            hours: "Confirm Sun slots by phone",
+            fee: "100 THB tour; workshop 50–390 THB",
+            desc: "Rooster-bowl factory tour + hands-on paint-your-own ceramic painting.",
+            tip: "Call +66 61 273 3344 before driving in to verify Sunday afternoon slot & firing/shipping.",
+            phone: "+66612733344"
+          },
+          {
+            id: "d3-kadkongta",
+            name: "Kad Kong Ta Street Market",
+            time: "17:00–18:30",
+            lat: 18.2907331, lng: 99.4976693,
+            category: "Market",
+            optional: false,
+            hours: "Sat–Sun 4–10 PM",
+            fee: "Free entry",
+            desc: "~1 km car-free street with wooden shophouses, vintage clothes, jewelry, street art & mild dinner.",
+            tip: "Arrive around 17:00 (parking fills up); bring plenty of 20 THB notes."
+          },
+          {
+            id: "d3-bridge",
+            name: "Tha Chomphu White Bridge (Swap)",
+            time: "16:30–17:00",
+            lat: 18.5106367, lng: 99.2179119,
+            category: "Landmark",
+            optional: true,
+            hours: "Open 24 hours",
+            fee: "Free",
+            desc: "Iconic 1920 reinforced-concrete railway arch bridge — still active today.",
+            tip: "Swap option if skipping Kad Kong Ta market."
+          },
+          {
+            id: "d3-haripunchai",
+            name: "Wat Phra That Haripunchai (Swap)",
+            time: "17:45–18:30",
+            lat: 18.5771055, lng: 99.008501,
+            category: "Temple",
+            optional: true,
+            hours: "Grounds ~6 AM–9 PM",
+            fee: "Free",
+            desc: "Illuminated golden spire in Lamphun glowing against the night sky.",
+            tip: "Alternative evening stop instead of Lampang night market."
+          },
+          {
+            id: "d3-dest",
+            name: "Baan Chai Thung Resort (Doi Saket)",
+            time: "19:30–20:30",
+            lat: 18.8585785, lng: 99.14033,
+            category: "Hotel",
+            optional: false,
+            hours: "24-hour check-in",
+            fee: "Check-in confirmed?",
+            desc: "Final arrival in Chiang Mai! Confirm reservation starts Sun, Dec 20 (not Dec 19).",
+            tip: "Pool & restaurant on site — unpack and relax."
+          }
+        ]
+      }
+    };
+
+    const CHECKLIST = [
+      { id: "c1", text: "Confirm Baan Chai Thung Resort check-in is Sun, Dec 20 (not Sat, Dec 19)" },
+      { id: "c2", text: "Book 2 adjacent rooms or 4-person/family room in Nakhon Sawan (Fri Dec 18)" },
+      { id: "c3", text: "Book 2 rooms or family bungalow in Sukhothai Old Town (Sat Dec 19)" },
+      { id: "c4", text: "Call Dhanabadee Ceramic Museum (+66 61 273 3344) for Sunday afternoon workshop" },
+      { id: "c5", text: "Small THB cash bills (especially 20 THB notes for Kad Kong Ta & park cash booths)" },
+      { id: "c6", text: "Swimwear, quick-dry towels & flip-flops (Khlong Lan Waterfall)" },
+      { id: "c7", text: "Light hoodies for cool evenings & sunrise (~16–20°C)" },
+      { id: "c8", text: "Mosquito repellent (Sukhothai dusk by lotus ponds)" },
+      { id: "c9", text: "Clothes covering shoulders & knees (Phra Pathom Chedi, Sukhothai, Lampang Luang)" },
+      { id: "c10", text: "Multi-port USB-C car charger & power banks for 4 phones" },
+      { id: "c11", text: "Download offline Google Maps region (Central + Northern Thailand)" }
+    ];
+
+    const STORE_KEY = "th_roadtrip_state_v1";
+    const defaultState = {
+      selectedDay: detectDefaultDay(),
+      showOptional: true,
+      doneIds: {},
+      nextOverride: {},
+      checks: {},
+      theme: window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+    };
+
+    let state = loadState();
+    let gpsWatchId = null;
+    let userPos = null;       // { lat, lng, acc, simulated? }
+    let routeCache = null;    // { key, distKm, durMin, coords, source, ts }
+    let lastOsrmFetchTs = 0;
+    let lastOsrmPos = null;
+    let deferredPrompt = null;
+    let map = null;
+    let tileLayer = null;
+    let routeLine = null;
+    let planLine = null;
+    let stopMarkersLayer = null;
+    let userMarker = null;
+    let userAccCircle = null;
+    let firstFitDoneForDay = null;
+    let simActive = false;
+
+    function detectDefaultDay() {
+      // Use Asia/Bangkok local date
+      const nowStr = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit"
+      }).format(new Date());
+      if (nowStr <= "2026-12-18") return 1;
+      if (nowStr === "2026-12-19") return 2;
+      return 3;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return { ...defaultState };
+        return { ...defaultState, ...JSON.parse(raw) };
+      } catch {
+        return { ...defaultState };
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    // Geometry & formatting helpers (strictly km!)
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const toRad = (d) => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(a));
+    }
+
+    function formatDist(km) {
+      if (km == null || !isFinite(km)) return "—";
+      if (km < 1) return `${Math.round(km * 1000)} m`;
+      if (km < 10) return `${km.toFixed(1)} km`;
+      return `${Math.round(km)} km`;
+    }
+
+    function formatDur(mins) {
+      if (mins == null || !isFinite(mins)) return "—";
+      const total = Math.max(1, Math.round(mins));
+      const h = Math.floor(total / 60);
+      const m = total % 60;
+      if (h === 0) return `${m} min`;
+      return `${h} hr ${m} min`;
+    }
+
+    function formatEtaClock(minsFromNow) {
+      if (minsFromNow == null || !isFinite(minsFromNow)) return "—";
+      const target = new Date(Date.now() + minsFromNow * 60000);
+      return new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit", hour12: false
+      }).format(target);
+    }
+
+    function navUrl(lat, lng) {
+      return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`;
+    }
+
+    function getDayData(day = state.selectedDay) {
+      return TRIP[day];
+    }
+
+    function getVisibleStops(day = state.selectedDay) {
+      const stops = getDayData(day).stops;
+      return state.showOptional ? stops : stops.filter((s) => !s.optional);
+    }
+
+    function getNextStop(day = state.selectedDay) {
+      const all = getDayData(day).stops;
+      const ov = state.nextOverride[day];
+      if (ov) {
+        const found = all.find((s) => s.id === ov);
+        if (found) return found;
+      }
+      const nextCore = all.find((s) => !s.optional && !state.doneIds[s.id]);
+      if (nextCore) return nextCore;
+      const nextAny = all.find((s) => !state.doneIds[s.id]);
+      return nextAny || all[all.length - 1];
+    }
+
+    // Theme
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("themeBtn").textContent = state.theme === "dark" ? "☀️" : "🌙";
+      document.getElementById("themeColorMeta").setAttribute(
+        "content", state.theme === "dark" ? "#0c141a" : "#0f4c5c"
+      );
+      if (map && tileLayer) {
+        map.removeLayer(tileLayer);
+        tileLayer = createTileLayer().addTo(map);
+      }
+    }
+
+    function createTileLayer() {
+      // Standard OSM works reliably worldwide with zero API keys
+      const isDark = state.theme === "dark";
+      const url = isDark
+        ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+        : "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+      const attr = isDark
+        ? "&copy; OSM &copy; CARTO"
+        : "&copy; OpenStreetMap contributors";
+      return L.tileLayer(url, { maxZoom: 18, attribution: attr });
+    }
+
+    // Map init
+    function initMap() {
+      if (typeof L === "undefined") {
+        document.getElementById("map").style.display = "none";
+        document.getElementById("mapFallback").style.display = "block";
+        return;
+      }
+      try {
+        map = L.map("map", { zoomControl: true }).setView([15.7, 100.1], 6);
+        tileLayer = createTileLayer().addTo(map);
+        stopMarkersLayer = L.layerGroup().addTo(map);
+      } catch {
+        document.getElementById("map").style.display = "none";
+        document.getElementById("mapFallback").style.display = "block";
+      }
+    }
+
+    function renderMap(forceFit = false) {
+      if (!map || !stopMarkersLayer) return;
+      stopMarkersLayer.clearLayers();
+      if (planLine) { map.removeLayer(planLine); planLine = null; }
+
+      const dayData = getDayData();
+      const visible = getVisibleStops();
+      const nextStop = getNextStop();
+
+      // Core overview polyline
+      const coreCoords = dayData.stops.filter((s) => !s.optional).map((s) => [s.lat, s.lng]);
+      if (coreCoords.length >= 2) {
+        planLine = L.polyline(coreCoords, {
+          color: "#0f4c5c",
+          weight: 3,
+          opacity: 0.45,
+          dashArray: "6 7"
+        }).addTo(map);
+      }
+
+      const bounds = [];
+      visible.forEach((stop, idx) => {
+        const isDone = !!state.doneIds[stop.id];
+        const isNext = nextStop && stop.id === nextStop.id;
+        const bg = isNext ? "#d97706" : isDone ? "#059669" : stop.optional ? "#64748b" : "#0f4c5c";
+        const size = isNext ? 32 : 25;
+        const label = isDone ? "✓" : String(idx + 1);
+        const icon = L.divIcon({
+          className: "",
+          html: `<div class="pin-marker ${isNext ? "pin-next" : ""}" style="width:${size}px;height:${size}px;background:${bg};">${label}</div>`,
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2]
+        });
+
+        const popupHtml = `
+          <strong>${escapeHtml(stop.name)}</strong><br/>
+          <span style="color:#526471;">${escapeHtml(stop.time)}${stop.optional ? " · Optional" : ""}</span><br/>
+          <div style="margin-top:6px; display:flex; gap:6px;">
+            <a href="${navUrl(stop.lat, stop.lng)}" target="_blank" rel="noopener" style="font-weight:700;color:#0f4c5c;">Navigate</a>
+            <a href="#" data-set-next="${stop.id}" style="font-weight:700;color:#d97706;">Set Next</a>
+          </div>`;
+        const marker = L.marker([stop.lat, stop.lng], { icon }).bindPopup(popupHtml);
+        marker.on("popupopen", (ev) => {
+          const el = ev.popup.getElement();
+          const a = el && el.querySelector("[data-set-next]");
+          if (a) {
+            a.addEventListener("click", (e) => {
+              e.preventDefault();
+              setNextStop(stop.id);
+              marker.closePopup();
+            });
+          }
+        });
+        marker.addTo(stopMarkersLayer);
+        bounds.push([stop.lat, stop.lng]);
+      });
+
+      // User marker
+      updateUserMarker();
+      if (userPos) bounds.push([userPos.lat, userPos.lng]);
+
+      document.getElementById("mapTitle").textContent = `${dayData.routeTitle}`;
+
+      if ((forceFit || firstFitDoneForDay !== state.selectedDay) && bounds.length >= 2) {
+        map.fitBounds(bounds, { padding: [26, 26], maxZoom: 12 });
+        firstFitDoneForDay = state.selectedDay;
+      }
+    }
+
+    function updateUserMarker() {
+      if (!map || !userPos) return;
+      const ll = [userPos.lat, userPos.lng];
+      if (!userMarker) {
+        const icon = L.divIcon({
+          className: "",
+          html: `<div class="user-dot"></div>`,
+          iconSize: [18, 18],
+          iconAnchor: [9, 9]
+        });
+        userMarker = L.marker(ll, { icon, zIndexOffset: 1000 })
+          .bindPopup(() => userPos.simulated ? "Simulated start position" : "Your current GPS location")
+          .addTo(map);
+      } else {
+        userMarker.setLatLng(ll);
+      }
+      if (!userPos.simulated && userPos.acc && userPos.acc < 5000) {
+        if (!userAccCircle) {
+          userAccCircle = L.circle(ll, {
+            radius: userPos.acc, color: "#2563eb", fillColor: "#2563eb",
+            fillOpacity: 0.12, weight: 1
+          }).addTo(map);
+        } else {
+          userAccCircle.setLatLng(ll).setRadius(userPos.acc);
+        }
+      } else if (userAccCircle) {
+        map.removeLayer(userAccCircle);
+        userAccCircle = null;
+      }
+    }
+
+    function drawActiveRouteLine(coords, isLiveRoad) {
+      if (!map) return;
+      if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+      if (!coords || coords.length < 2) return;
+      routeLine = L.polyline(coords, {
+        color: isLiveRoad ? "#2563eb" : "#d97706",
+        weight: isLiveRoad ? 5 : 3.5,
+        opacity: 0.9,
+        dashArray: isLiveRoad ? null : "7 7"
+      }).addTo(map);
+    }
+
+    // OSRM Live Road Routing with Offline Haversine Fallback
+    async function computeRouteToNext(force = false) {
+      const nextStop = getNextStop();
+      const srcEl = document.getElementById("routeSourceText");
+      const distEl = document.getElementById("heroDist");
+      const timeEl = document.getElementById("heroTime");
+      const etaEl = document.getElementById("heroEta");
+
+      if (!userPos || !nextStop) {
+        distEl.textContent = "—";
+        timeEl.textContent = "—";
+        etaEl.textContent = "—";
+        srcEl.textContent = "Enable GPS above (or tap Test GPS) for live distance & ETA.";
+        if (routeLine && map) { map.removeLayer(routeLine); routeLine = null; }
+        return;
+      }
+
+      const now = Date.now();
+      const movedKm = lastOsrmPos ? haversineKm(lastOsrmPos.lat, lastOsrmPos.lng, userPos.lat, userPos.lng) : 999;
+
+      // Always compute instant Haversine fallback first so UI feels immediate
+      const straightKm = haversineKm(userPos.lat, userPos.lng, nextStop.lat, nextStop.lng);
+      const estRoadKm = straightKm * 1.26;
+      const avgSpeedKmh = straightKm > 80 ? 72 : straightKm > 20 ? 55 : 38;
+      const estMins = (estRoadKm / avgSpeedKmh) * 60;
+
+      const cacheHit = routeCache && routeCache.destId === nextStop.id && !force && movedKm < 0.25 && (now - lastOsrmFetchTs < 45000);
+      if (cacheHit) {
+        applyRouteMetrics(routeCache);
+        return;
+      }
+
+      // Show immediate estimate while online fetch runs
+      const fallbackData = {
+        destId: nextStop.id,
+        distKm: estRoadKm,
+        durMin: estMins,
+        coords: [[userPos.lat, userPos.lng], [nextStop.lat, nextStop.lng]],
+        source: navigator.onLine ? "Updating live road route…" : "Offline estimate (straight-line × 1.26)",
+        isLive: false
+      };
+      applyRouteMetrics(fallbackData);
+
+      if (!navigator.onLine) {
+        routeCache = fallbackData;
+        return;
+      }
+
+      // Throttle OSRM calls to stay friendly to the free demo server
+      if (!force && (now - lastOsrmFetchTs < 12000) && routeCache && routeCache.destId === nextStop.id) {
+        return;
+      }
+      lastOsrmFetchTs = now;
+      lastOsrmPos = { lat: userPos.lat, lng: userPos.lng };
+
+      try {
+        const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${userPos.lng},${userPos.lat};${nextStop.lng},${nextStop.lat}?overview=full&geometries=geojson`;
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 7000);
+        const res = await fetch(osrmUrl, { signal: ctrl.signal });
+        clearTimeout(tid);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const r = data && data.routes && data.routes[0];
+        if (!r) throw new Error("No route");
+
+        const coords = r.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+        const liveData = {
+          destId: nextStop.id,
+          distKm: r.distance / 1000,
+          durMin: r.duration / 60,
+          coords,
+          source: `Road route via OSRM${userPos.simulated ? " (simulated start)" : ""} · excludes stops/traffic`,
+          isLive: true
+        };
+        routeCache = liveData;
+        // Re-check destination didn't change mid-flight
+        if (getNextStop().id === nextStop.id) {
+          applyRouteMetrics(liveData);
+        }
+      } catch {
+        const offlineData = {
+          ...fallbackData,
+          source: "Est. offline (OSRM unavailable — road factor ×1.26)"
+        };
+        routeCache = offlineData;
+        if (getNextStop().id === nextStop.id) {
+          applyRouteMetrics(offlineData);
+        }
+      }
+    }
+
+    function applyRouteMetrics(r) {
+      document.getElementById("heroDist").textContent = formatDist(r.distKm);
+      document.getElementById("heroTime").textContent = formatDur(r.durMin);
+      document.getElementById("heroEta").textContent = formatEtaClock(r.durMin);
+      document.getElementById("routeSourceText").textContent = r.source;
+      drawActiveRouteLine(r.coords, r.isLive);
+    }
+
+    // GPS handling
+    function startGps() {
+      const btn = document.getElementById("gpsBtn");
+      const btnTxt = document.getElementById("gpsBtnText");
+      const status = document.getElementById("locStatus");
+
+      if (!("geolocation" in navigator)) {
+        status.innerHTML = `<span class="dot off"></span>Geolocation not supported on this browser`;
+        btn.classList.add("gps-error");
+        return;
+      }
+
+      simActive = false;
+      document.getElementById("simModeBtn").classList.remove("on");
+      btn.classList.remove("gps-error");
+      btn.classList.add("gps-active");
+      btnTxt.textContent = "📍 Live";
+      status.innerHTML = `<span class="dot sim"></span>Waiting for GPS fix…`;
+
+      if (gpsWatchId != null) navigator.geolocation.clearWatch(gpsWatchId);
+      gpsWatchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          userPos = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            acc: Math.round(pos.coords.accuracy || 0),
+            simulated: false
+          };
+          status.innerHTML = `<span class="dot live"></span>GPS: ${userPos.lat.toFixed(4)}, ${userPos.lng.toFixed(4)}`;
+          document.getElementById("gpsAccText").textContent = userPos.acc ? `±${userPos.acc} m` : "";
+          updateUserMarker();
+          computeRouteToNext(false);
+          updateStopDistances();
+        },
+        (err) => {
+          btn.classList.remove("gps-active");
+          btn.classList.add("gps-error");
+          btnTxt.textContent = "📍 Retry";
+          const msg = err.code === 1
+            ? "Location permission denied — allow in Android Chrome settings"
+            : err.code === 2 ? "GPS signal unavailable — move outdoors or near window"
+            : "GPS timed out — tap retry";
+          status.innerHTML = `<span class="dot off"></span>${msg}`;
+        },
+        { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+      );
+    }
+
+    function stopGps() {
+      if (gpsWatchId != null) {
+        navigator.geolocation.clearWatch(gpsWatchId);
+        gpsWatchId = null;
+      }
+      const btn = document.getElementById("gpsBtn");
+      btn.classList.remove("gps-active", "gps-error");
+      document.getElementById("gpsBtnText").textContent = "📍 GPS";
+      document.getElementById("gpsAccText").textContent = "";
+      document.getElementById("locStatus").innerHTML = `<span class="dot"></span>GPS paused — tap <strong>GPS</strong> to resume`;
+    }
+
+    function toggleSimStart() {
+      const btn = document.getElementById("simModeBtn");
+      if (simActive) {
+        simActive = false;
+        btn.classList.remove("on");
+        userPos = null;
+        if (userMarker && map) { map.removeLayer(userMarker); userMarker = null; }
+        if (userAccCircle && map) { map.removeLayer(userAccCircle); userAccCircle = null; }
+        if (routeLine && map) { map.removeLayer(routeLine); routeLine = null; }
+        document.getElementById("gpsAccText").textContent = "";
+        document.getElementById("locStatus").innerHTML = `<span class="dot"></span>GPS idle — tap <strong>GPS</strong> to track live location`;
+        computeRouteToNext(true);
+        updateStopDistances();
+        return;
+      }
+      stopGps();
+      simActive = true;
+      btn.classList.add("on");
+      const firstStop = getDayData().stops[0];
+      userPos = { lat: firstStop.lat, lng: firstStop.lng, acc: 0, simulated: true };
+      document.getElementById("locStatus").innerHTML = `<span class="dot sim"></span>Preview mode from: <strong>${escapeHtml(firstStop.name)}</strong>`;
+      document.getElementById("gpsAccText").textContent = "Simulated";
+      updateUserMarker();
+      computeRouteToNext(true);
+      updateStopDistances();
+      if (map) map.panTo([userPos.lat, userPos.lng]);
+    }
+
+    function updateStopDistances() {
+      document.querySelectorAll("[data-stop-dist]").forEach((el) => {
+        if (!userPos) { el.textContent = ""; return; }
+        const lat = parseFloat(el.dataset.lat);
+        const lng = parseFloat(el.dataset.lng);
+        const km = haversineKm(userPos.lat, userPos.lng, lat, lng) * 1.26;
+        el.textContent = `~${formatDist(km)} away`;
+      });
+    }
+
+    function setNextStop(stopId) {
+      state.nextOverride[state.selectedDay] = stopId;
+      saveState();
+      renderAll(false);
+      computeRouteToNext(true);
+    }
+
+    function markStopDone(stopId, done) {
+      if (done) {
+        state.doneIds[stopId] = true;
+        if (state.nextOverride[state.selectedDay] === stopId) {
+          delete state.nextOverride[state.selectedDay];
+        }
+      } else {
+        delete state.doneIds[stopId];
+      }
+      saveState();
+      renderAll(false);
+      computeRouteToNext(true);
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    // Main render
+    function renderAll(forceFit = false) {
+      // Tabs
+      document.querySelectorAll(".day-tab").forEach((t) => {
+        t.classList.toggle("active", Number(t.dataset.day) === state.selectedDay);
+      });
+
+      const dayData = getDayData();
+      const nextStop = getNextStop();
+      const coreStops = dayData.stops.filter((s) => !s.optional);
+      const doneCore = coreStops.filter((s) => state.doneIds[s.id]).length;
+      const pct = coreStops.length ? Math.round((doneCore / coreStops.length) * 100) : 0;
+
+      // Hero
+      const allCoreDone = doneCore === coreStops.length;
+      document.getElementById("heroEyebrow").textContent = allCoreDone
+        ? `${dayData.label} · All Core Stops Done 🎉`
+        : `${dayData.label} · Next Destination`;
+      document.getElementById("heroTitle").textContent = nextStop.name;
+      const metaBits = [nextStop.time, nextStop.category];
+      if (nextStop.hours) metaBits.push(nextStop.hours);
+      document.getElementById("heroMeta").textContent = metaBits.join(" · ");
+      document.getElementById("heroNavBtn").href = navUrl(nextStop.lat, nextStop.lng);
+      document.getElementById("heroDoneBtn").textContent = state.doneIds[nextStop.id] ? "↺ Undo" : "✓ Mark Done";
+
+      // Summary
+      document.getElementById("dsTitle").textContent = dayData.routeTitle;
+      document.getElementById("dsStats").textContent = `${doneCore}/${coreStops.length} core · ${dayData.distanceNote}`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+      document.getElementById("toggleOptionalBtn").classList.toggle("on", state.showOptional);
+      document.getElementById("toggleOptionalBtn").textContent = state.showOptional ? "Showing optional swaps" : "Core stops only";
+
+      // List
+      const visible = getVisibleStops();
+      const list = document.getElementById("stopsList");
+      list.innerHTML = visible.map((stop, idx) => {
+        const isDone = !!state.doneIds[stop.id];
+        const isNext = nextStop && stop.id === nextStop.id;
+        const distTxt = userPos
+          ? `~${formatDist(haversineKm(userPos.lat, userPos.lng, stop.lat, stop.lng) * 1.26)} away`
+          : "";
+        return `
+        <article class="stop-card ${isNext ? "is-next" : ""} ${isDone ? "is-done" : ""} ${stop.optional ? "is-optional" : ""}" id="card-${stop.id}">
+          <div class="stop-top">
+            <div class="stop-num">${isDone ? "✓" : idx + 1}</div>
+            <div class="stop-body">
+              <div class="stop-head-line">
+                <span class="stop-time">${escapeHtml(stop.time)}</span>
+                <span class="stop-dist" data-stop-dist data-lat="${stop.lat}" data-lng="${stop.lng}">${distTxt}</span>
+              </div>
+              <h3 class="stop-name">${escapeHtml(stop.name)}</h3>
+              <div class="badges">
+                <span class="badge">${escapeHtml(stop.category)}</span>
+                ${isNext ? `<span class="badge next">Next</span>` : ""}
+                ${isDone ? `<span class="badge ok">Done</span>` : ""}
+                ${stop.optional ? `<span class="badge opt">Optional swap</span>` : ""}
+                ${stop.id === "d3-dhanabadee" ? `<span class="badge warn">Call ahead</span>` : ""}
+                ${stop.id === "d2-sukhothai" ? `<span class="badge next">Open till 9 PM Sat</span>` : ""}
+              </div>
+              <p class="stop-desc">${escapeHtml(stop.desc)}</p>
+              ${(stop.hours || stop.fee || stop.tip) ? `
+                <div class="stop-extra">
+                  ${stop.hours ? `<div><strong>Hours:</strong> ${escapeHtml(stop.hours)}</div>` : ""}
+                  ${stop.fee ? `<div><strong>Fee:</strong> ${escapeHtml(stop.fee)}</div>` : ""}
+                  ${stop.tip ? `<div><strong>Tip:</strong> ${escapeHtml(stop.tip)}</div>` : ""}
+                </div>` : ""}
+              <div class="stop-actions">
+                <a class="btn btn-primary btn-sm" href="${navUrl(stop.lat, stop.lng)}" target="_blank" rel="noopener">🧭 Maps</a>
+                ${!isNext ? `<button class="btn btn-sm" data-action="next" data-id="${stop.id}" type="button">🎯 Set Next</button>` : ""}
+                <button class="btn btn-sm ${isDone ? "" : "btn-ok"}" data-action="done" data-id="${stop.id}" type="button">${isDone ? "Undo" : "✓ Done"}</button>
+                ${stop.phone ? `<a class="btn btn-sm" href="tel:${stop.phone}">📞 Call</a>` : ""}
+              </div>
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+
+      list.querySelectorAll("button[data-action]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.id;
+          if (btn.dataset.action === "next") setNextStop(id);
+          if (btn.dataset.action === "done") markStopDone(id, !state.doneIds[id]);
+        });
+      });
+
+      renderMap(forceFit);
+    }
+
+    function renderChecklist() {
+      const box = document.getElementById("checklistItems");
+      box.innerHTML = CHECKLIST.map((item) => {
+        const checked = !!state.checks[item.id];
+        return `
+          <label class="check-item ${checked ? "checked" : ""}">
+            <input type="checkbox" data-cid="${item.id}" ${checked ? "checked" : ""} />
+            <span>${escapeHtml(item.text)}</span>
+          </label>`;
+      }).join("");
+      box.querySelectorAll("input[data-cid]").forEach((inp) => {
+        inp.addEventListener("change", () => {
+          if (inp.checked) state.checks[inp.dataset.cid] = true;
+          else delete state.checks[inp.dataset.cid];
+          saveState();
+          renderChecklist();
+        });
+      });
+    }
+
+    function switchView(viewId) {
+      ["viewPlan", "viewChecklist", "viewInfo"].forEach((id) => {
+        document.getElementById(id).classList.toggle("view-hidden", id !== viewId);
+      });
+      document.querySelectorAll(".bb-btn[data-view]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.view === viewId);
+      });
+      if (viewId === "viewPlan" && map) {
+        setTimeout(() => map.invalidateSize(), 60);
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateNetStatus() {
+      const el = document.getElementById("netStatus");
+      el.textContent = navigator.onLine ? "Online" : "Offline mode";
+      el.style.color = navigator.onLine ? "" : "#d97706";
+    }
+
+    // Event bindings
+    document.querySelectorAll(".day-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        state.selectedDay = Number(tab.dataset.day);
+        saveState();
+        routeCache = null;
+        if (simActive) {
+          const fs = getDayData().stops[0];
+          userPos = { lat: fs.lat, lng: fs.lng, acc: 0, simulated: true };
+          document.getElementById("locStatus").innerHTML = `<span class="dot sim"></span>Preview mode from: <strong>${escapeHtml(fs.name)}</strong>`;
+        }
+        renderAll(true);
+        computeRouteToNext(true);
+      });
+    });
+
+    document.getElementById("gpsBtn").addEventListener("click", () => {
+      if (gpsWatchId != null) stopGps();
+      else startGps();
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState();
+      applyTheme();
+    });
+
+    document.getElementById("refreshRouteBtn").addEventListener("click", () => computeRouteToNext(true));
+
+    document.getElementById("heroDoneBtn").addEventListener("click", () => {
+      const ns = getNextStop();
+      markStopDone(ns.id, !state.doneIds[ns.id]);
+    });
+
+    document.getElementById("heroSkipBtn").addEventListener("click", () => {
+      const visible = getVisibleStops();
+      const ns = getNextStop();
+      const idx = visible.findIndex((s) => s.id === ns.id);
+      const next = visible[(idx + 1) % visible.length];
+      setNextStop(next.id);
+    });
+
+    document.getElementById("toggleOptionalBtn").addEventListener("click", () => {
+      state.showOptional = !state.showOptional;
+      saveState();
+      renderAll(false);
+    });
+
+    document.getElementById("simModeBtn").addEventListener("click", toggleSimStart);
+
+    document.getElementById("fitBtn").addEventListener("click", () => renderMap(true));
+    document.getElementById("centerMeBtn").addEventListener("click", () => {
+      if (userPos && map) map.setView([userPos.lat, userPos.lng], 12);
+      else startGps();
+    });
+    document.getElementById("expandMapBtn").addEventListener("click", (e) => {
+      const m = document.getElementById("map");
+      m.classList.toggle("expanded");
+      e.target.textContent = m.classList.contains("expanded") ? "Shrink" : "Expand";
+      if (map) setTimeout(() => map.invalidateSize(), 220);
+    });
+
+    document.querySelectorAll(".bb-btn[data-view]").forEach((b) => {
+      b.addEventListener("click", () => switchView(b.dataset.view));
+    });
+
+    document.getElementById("bbNextStop").addEventListener("click", () => {
+      switchView("viewPlan");
+      const ns = getNextStop();
+      const card = document.getElementById(`card-${ns.id}`);
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    document.getElementById("resetChecksBtn").addEventListener("click", () => {
+      state.checks = {};
+      saveState();
+      renderChecklist();
+    });
+
+    document.getElementById("resetTripBtn").addEventListener("click", () => {
+      state.doneIds = {};
+      state.nextOverride = {};
+      saveState();
+      renderAll(false);
+      computeRouteToNext(true);
+    });
+
+    document.getElementById("jumpTodayBtn").addEventListener("click", () => {
+      state.selectedDay = detectDefaultDay();
+      saveState();
+      switchView("viewPlan");
+      renderAll(true);
+      computeRouteToNext(true);
+    });
+
+    window.addEventListener("online", () => { updateNetStatus(); computeRouteToNext(true); });
+    window.addEventListener("offline", updateNetStatus);
+
+    // PWA Install Prompt
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("installBanner").classList.add("show");
+    });
+    document.getElementById("installBtn").addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById("installBanner").classList.remove("show");
+    });
+
+    // Register Service Worker
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+      });
+    }
+
+    window.addEventListener("resize", () => { if (map) map.invalidateSize(); });
+
+    // Boot
+    applyTheme();
+    updateNetStatus();
+    initMap();
+    renderAll(true);
+    renderChecklist();
+    computeRouteToNext(false);
+  })();
+  </script>
+</body>
+</html>
