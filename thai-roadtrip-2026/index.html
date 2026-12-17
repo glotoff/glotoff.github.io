@@ -654,6 +654,9 @@
     .bb-btn span.ico { font-size: 18px; line-height: 1; }
     .bb-btn.active { color: var(--primary); }
     html[data-theme="dark"] .bb-btn.active { color: #5eead4; }
+    html[data-theme="dark"] .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+    }
 
     /* Views */
     .view-hidden { display: none !important; }
@@ -1320,22 +1323,15 @@
       document.getElementById("themeColorMeta").setAttribute(
         "content", state.theme === "dark" ? "#0c141a" : "#0f4c5c"
       );
-      if (map && tileLayer) {
-        map.removeLayer(tileLayer);
-        tileLayer = createTileLayer().addTo(map);
-      }
+
     }
 
     function createTileLayer() {
-      // Standard OSM works reliably worldwide with zero API keys
-      const isDark = state.theme === "dark";
-      const url = isDark
-        ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-        : "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
-      const attr = isDark
-        ? "&copy; OSM &copy; CARTO"
-        : "&copy; OpenStreetMap contributors";
-      return L.tileLayer(url, { maxZoom: 18, attribution: attr });
+      // Standard OpenStreetMap works worldwide with zero API keys; dark mode uses a CSS filter
+      return L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18,
+        attribution: "&copy; OpenStreetMap contributors"
+      });
     }
 
     // Map init
