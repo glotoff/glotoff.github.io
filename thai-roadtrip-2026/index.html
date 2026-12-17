@@ -488,6 +488,66 @@
     .stop-card.is-optional {
       border-style: dashed;
     }
+    .choice-group {
+      background: var(--surface-2);
+      border: 1.5px dashed var(--primary-2);
+      border-radius: calc(var(--radius) + 2px);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    html[data-theme="dark"] .choice-group {
+      border-color: rgba(94, 234, 212, 0.45);
+      background: rgba(29, 45, 56, 0.55);
+    }
+    .choice-group-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding: 0 2px;
+    }
+    .choice-group-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .choice-group-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .choice-group .stop-card {
+      box-shadow: none;
+      border-style: solid;
+    }
+    .choice-group .stop-card.is-optional {
+      border-style: solid;
+    }
+    .choice-or {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 6px 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .choice-or::before,
+    .choice-or::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
     .stop-top {
       display: flex;
       align-items: flex-start;
@@ -773,22 +833,6 @@
         </div>
       </article>
 
-      <!-- Interactive Map -->
-      <div class="map-card">
-        <div class="map-toolbar">
-          <span id="mapTitle">Route Map</span>
-          <div class="map-controls">
-            <button class="btn btn-sm" id="fitBtn" type="button">Fit</button>
-            <button class="btn btn-sm" id="centerMeBtn" type="button">Me</button>
-            <button class="btn btn-sm" id="expandMapBtn" type="button">Expand</button>
-          </div>
-        </div>
-        <div id="map"></div>
-        <div class="map-fallback" id="mapFallback">
-          Map tiles couldn't load offline — your daily plan, GPS coordinates, and estimated offline distances/times still work below.
-        </div>
-      </div>
-
       <!-- Day Summary & Filters -->
       <div class="day-summary">
         <div class="ds-top">
@@ -804,6 +848,22 @@
 
       <!-- Timeline Stop Cards -->
       <div class="stops-list" id="stopsList"></div>
+
+      <!-- Interactive Map -->
+      <div class="map-card" style="margin-top: 12px;">
+        <div class="map-toolbar">
+          <span id="mapTitle">Route Map</span>
+          <div class="map-controls">
+            <button class="btn btn-sm" id="fitBtn" type="button">Fit</button>
+            <button class="btn btn-sm" id="centerMeBtn" type="button">Me</button>
+            <button class="btn btn-sm" id="expandMapBtn" type="button">Expand</button>
+          </div>
+        </div>
+        <div id="map"></div>
+        <div class="map-fallback" id="mapFallback">
+          Map tiles couldn't load offline — your daily plan, GPS coordinates, and estimated offline distances/times still work below.
+        </div>
+      </div>
     </section>
 
     <!-- CHECKLIST VIEW -->
@@ -919,7 +979,10 @@
           },
           {
             id: "d1-niagara",
-            name: "Niagara N Garden (Cafe Pick A)",
+            choiceGroup: "d1-afternoon",
+            choiceGroupTitle: "Afternoon Stop · Pick 1",
+            choiceLabel: "A",
+            name: "Niagara N Garden",
             time: "15:30–16:30",
             lat: 13.8469183, lng: 100.0188634,
             category: "Cafe",
@@ -931,7 +994,10 @@
           },
           {
             id: "d1-bubble",
-            name: "Bubble in the Forest Cafe (Swap)",
+            choiceGroup: "d1-afternoon",
+            choiceGroupTitle: "Afternoon Stop · Pick 1",
+            choiceLabel: "B",
+            name: "Bubble in the Forest Cafe",
             time: "15:30–16:30",
             lat: 13.7893522, lng: 100.3059831,
             category: "Cafe",
@@ -943,7 +1009,10 @@
           },
           {
             id: "d1-rain",
-            name: "After the Rain Coffee (Swap)",
+            choiceGroup: "d1-afternoon",
+            choiceGroupTitle: "Afternoon Stop · Pick 1",
+            choiceLabel: "C",
+            name: "After the Rain Coffee",
             time: "15:30–16:30",
             lat: 13.7831058, lng: 100.2691837,
             category: "Cafe",
@@ -955,6 +1024,9 @@
           },
           {
             id: "d1-dragon",
+            choiceGroup: "d1-afternoon",
+            choiceGroupTitle: "Afternoon Stop · Pick 1",
+            choiceLabel: "D",
             name: "Wat Sam Phran · Dragon Tower (Wildcard)",
             time: "15:45–16:15",
             lat: 13.7358272, lng: 100.2153441,
@@ -1140,6 +1212,9 @@
           },
           {
             id: "d3-kadkongta",
+            choiceGroup: "d3-evening",
+            choiceGroupTitle: "Evening Stop · Pick 1",
+            choiceLabel: "A",
             name: "Kad Kong Ta Street Market",
             time: "17:00–18:30",
             lat: 18.2907331, lng: 99.4976693,
@@ -1152,7 +1227,10 @@
           },
           {
             id: "d3-bridge",
-            name: "Tha Chomphu White Bridge (Swap)",
+            choiceGroup: "d3-evening",
+            choiceGroupTitle: "Evening Stop · Pick 1",
+            choiceLabel: "B",
+            name: "Tha Chomphu White Bridge",
             time: "16:30–17:00",
             lat: 18.5106367, lng: 99.2179119,
             category: "Landmark",
@@ -1164,7 +1242,10 @@
           },
           {
             id: "d3-haripunchai",
-            name: "Wat Phra That Haripunchai (Swap)",
+            choiceGroup: "d3-evening",
+            choiceGroupTitle: "Evening Stop · Pick 1",
+            choiceLabel: "C",
+            name: "Wat Phra That Haripunchai",
             time: "17:45–18:30",
             lat: 18.5771055, lng: 99.008501,
             category: "Temple",
@@ -1720,10 +1801,8 @@
       document.getElementById("toggleOptionalBtn").classList.toggle("on", state.showOptional);
       document.getElementById("toggleOptionalBtn").textContent = state.showOptional ? "Showing optional swaps" : "Core stops only";
 
-      // List
-      const visible = getVisibleStops();
-      const list = document.getElementById("stopsList");
-      list.innerHTML = visible.map((stop, idx) => {
+      // Helper to render one stop card
+      function renderStopCard(stop, badgeLabel, inChoiceGroup) {
         const isDone = !!state.doneIds[stop.id];
         const isNext = nextStop && stop.id === nextStop.id;
         const distTxt = userPos
@@ -1732,7 +1811,7 @@
         return `
         <article class="stop-card ${isNext ? "is-next" : ""} ${isDone ? "is-done" : ""} ${stop.optional ? "is-optional" : ""}" id="card-${stop.id}">
           <div class="stop-top">
-            <div class="stop-num">${isDone ? "✓" : idx + 1}</div>
+            <div class="stop-num">${isDone ? "✓" : escapeHtml(badgeLabel)}</div>
             <div class="stop-body">
               <div class="stop-head-line">
                 <span class="stop-time">${escapeHtml(stop.time)}</span>
@@ -1743,7 +1822,7 @@
                 <span class="badge">${escapeHtml(stop.category)}</span>
                 ${isNext ? `<span class="badge next">Next</span>` : ""}
                 ${isDone ? `<span class="badge ok">Done</span>` : ""}
-                ${stop.optional ? `<span class="badge opt">Optional swap</span>` : ""}
+                ${inChoiceGroup ? (stop.optional ? `<span class="badge opt">Alternative</span>` : `<span class="badge ok">Recommended</span>`) : (stop.optional ? `<span class="badge opt">Optional</span>` : "")}
                 ${stop.id === "d3-dhanabadee" ? `<span class="badge warn">Call ahead</span>` : ""}
                 ${stop.id === "d2-sukhothai" ? `<span class="badge next">Open till 9 PM Sat</span>` : ""}
               </div>
@@ -1763,7 +1842,42 @@
             </div>
           </div>
         </article>`;
-      }).join("");
+      }
+
+      // List (visually group mutually-exclusive options into choice boxes)
+      const visible = getVisibleStops();
+      const list = document.getElementById("stopsList");
+      const chunks = [];
+      let stepNum = 1;
+      for (let i = 0; i < visible.length; i++) {
+        const stop = visible[i];
+        if (stop.choiceGroup) {
+          const groupStops = [stop];
+          while (i + 1 < visible.length && visible[i + 1].choiceGroup === stop.choiceGroup) {
+            i++;
+            groupStops.push(visible[i]);
+          }
+          if (groupStops.length > 1) {
+            const inner = groupStops
+              .map((gs, gi) => renderStopCard(gs, gs.choiceLabel || String.fromCharCode(65 + gi), true))
+              .join(`<div class="choice-or"><span>OR</span></div>`);
+            chunks.push(`
+              <section class="choice-group" aria-label="${escapeHtml(stop.choiceGroupTitle || "Pick 1 option")}">
+                <div class="choice-group-header">
+                  <span class="choice-group-badge">Step ${stepNum} · Pick 1</span>
+                  <span class="choice-group-title">${escapeHtml((stop.choiceGroupTitle || "Choose an option").replace(/\s*·\s*Pick 1$/i, ""))}</span>
+                </div>
+                ${inner}
+              </section>`);
+          } else {
+            chunks.push(renderStopCard(groupStops[0], String(stepNum), false));
+          }
+        } else {
+          chunks.push(renderStopCard(stop, String(stepNum), false));
+        }
+        stepNum++;
+      }
+      list.innerHTML = chunks.join("");
 
       list.querySelectorAll("button[data-action]").forEach((btn) => {
         btn.addEventListener("click", () => {

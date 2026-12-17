@@ -1,4 +1,4 @@
-const CACHE_NAME = 'th-roadtrip-v2';
+const CACHE_NAME = 'th-roadtrip-v3';
 const APP_SHELL = [
   './',
   './index.html',
