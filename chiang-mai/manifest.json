@@ -1,0 +1,25 @@
+{
+  "name": "Chiang Mai · 3 Full Days Family Road Trip",
+  "short_name": "Chiang Mai 3D",
+  "description": "Area-optimized 3-day Chiang Mai driving itinerary with teen picks, parking notes, and route maps.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#090e1a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
