@@ -6,6 +6,13 @@
   <title>Chiang Mai · 3 Full Days Family Road Trip</title>
   <meta name="description" content="Interactive 3-day Chiang Mai driving itinerary for first-time visitors with teen daughters (16 &amp; 19), featuring selectable stops, parking tips, and route maps." />
   <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Chiang Mai 3D" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png" />
   <meta property="og:title" content="Chiang Mai · 3 Full Days Family Road Trip" />
   <meta property="og:description" content="First-time 3-day Chiang Mai plan by car with teen-approved cafes, adventure picks, artisan workshops, and interactive route maps." />
   <meta property="og:type" content="website" />
@@ -97,6 +104,15 @@
           Road Trip · 4 Adults
         </span>
         <div class="flex items-center gap-2">
+          <button
+            id="btn-install-pwa"
+            type="button"
+            class="hidden items-center gap-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 px-3 py-1.5 text-xs font-bold shadow-sm transition"
+            title="Install app on your phone"
+          >
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Install</span>
+          </button>
           <button
             id="btn-deploy-modal"
             type="button"
@@ -1216,6 +1232,49 @@
           state.theme = state.theme === 'dark' ? 'light' : 'dark';
           saveState();
           applyTheme();
+        });
+      }
+
+
+      // Android PWA install prompt & Service Worker registration
+      let deferredInstallPrompt = null;
+      const installBtn = document.getElementById('btn-install-pwa');
+
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (installBtn) {
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        }
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener('click', function () {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          deferredInstallPrompt.userChoice.then(function (choice) {
+            if (choice && choice.outcome === 'accepted') {
+              showToast('Installing Chiang Mai 3D...');
+            }
+            deferredInstallPrompt = null;
+            installBtn.classList.add('hidden');
+            installBtn.classList.remove('inline-flex');
+          }).catch(function () {});
+        });
+      }
+
+      window.addEventListener('appinstalled', function () {
+        if (installBtn) {
+          installBtn.classList.add('hidden');
+          installBtn.classList.remove('inline-flex');
+        }
+        showToast('App installed on home screen');
+      });
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
         });
       }
 
