@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b132b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Asia Visas" />
+  <meta name="description" content="Visa-free and visa-on-arrival guide across all Asian countries for a French/Russian & French/Ukrainian couple (updated December 2026)." />
+  <title>Asia Visa Guide — Couple Edition (2026)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+          },
+          colors: {
+            navy: {
+              950: '#070d1d',
+              900: '#0b132b',
+              800: '#111c38',
+              700: '#1c2a4d'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .glass { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    .card-hover { transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease; }
+    .card-hover:hover { transform: translateY(-2px); }
+    .modal-enter { animation: modalIn 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter { animation: toastIn 200ms ease-out; }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-navy-950 dark:text-slate-100 min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <!-- Sticky Top Bar -->
+  <header class="sticky top-0 z-30 glass bg-white/80 dark:bg-navy-950/80 border-b border-slate-200/80 dark:border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="./icon-192.png" alt="Asia Visa Guide" class="w-10 h-10 rounded-xl shadow-md ring-1 ring-emerald-500/30 shrink-0 object-cover" />
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate leading-tight">Asia Visa Guide</h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">🇫🇷/🇷🇺 Husband · 🇫🇷/🇺🇦 Wife · Verified Dec 2026</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="installBtn" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4"/></svg>
+          <span>Install</span>
+        </button>
+        <button id="tipsBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition" title="Passport Swap Tips">
+          <span>★</span>
+          <span class="hidden sm:inline">Swap Tips</span>
+        </button>
+        <button id="themeToggle" class="p-2 rounded-full bg-slate-100 dark:bg-navy-800 hover:bg-slate-200 dark:hover:bg-navy-700 border border-slate-200 dark:border-slate-700/80 transition" aria-label="Toggle theme">
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+          <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5">
+    <!-- Hero / Quick Insight Strip -->
+    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-navy-900 via-navy-800 to-emerald-950 text-white p-5 sm:p-6 shadow-xl border border-slate-700/60">
+      <div class="pointer-events-none absolute -right-12 -top-12 w-48 h-48 rounded-full bg-emerald-500/20 blur-3xl"></div>
+      <div class="pointer-events-none absolute -left-8 -bottom-12 w-44 h-44 rounded-full bg-amber-500/15 blur-3xl"></div>
+      <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1.5 max-w-2xl">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            Dual-Passport Strategy Active
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Where you can fly together without an embassy visa</h2>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Both of you hold <strong>French passports</strong>—your easiest option across most of Asia. Switch to your <strong>Russian / Ukrainian</strong> passports in <strong class="text-sky-300">Azerbaijan</strong>, <strong class="text-sky-300">Kazakhstan</strong>, <strong class="text-sky-300">Uzbekistan</strong>, and <strong class="text-sky-300">Kyrgyzstan</strong> (RU) for up to 90 days visa-free.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 bg-white/10 backdrop-blur-sm p-1 rounded-xl border border-white/15 shrink-0 self-start md:self-center">
+          <button id="modeSmartBtn" class="px-3 py-2 rounded-lg text-xs font-semibold transition bg-emerald-500 text-white shadow">Smart Best</button>
+          <button id="modeFrenchBtn" class="px-3 py-2 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">Both 🇫🇷 FR</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Filter Cards -->
+    <section id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3"></section>
+
+    <!-- Search, Region Pills & Sort -->
+    <section class="space-y-3">
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
+          <input id="searchInput" type="search" placeholder="Search country, note, e.g. Thailand, 90 days, MDAC, train..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500 transition shadow-sm" />
+        </div>
+        <select id="sortSelect" aria-label="Sort countries" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/60 shadow-sm cursor-pointer">
+          <option value="stay">Sort: Longest Stay</option>
+          <option value="name">Sort: A – Z</option>
+          <option value="region">Sort: By Region</option>
+        </select>
+      </div>
+
+      <div id="regionPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    </section>
+
+    <!-- Result Meta -->
+    <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-0.5">
+      <span id="resultCount">Loading destinations...</span>
+      <button id="resetFiltersBtn" class="hidden text-emerald-600 dark:text-emerald-400 font-semibold hover:underline">Reset filters</button>
+    </div>
+
+    <!-- Country Cards Grid -->
+    <section id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-4"></section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-14 px-4 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white/50 dark:bg-navy-900/40">
+      <div class="text-4xl mb-2">🧭</div>
+      <h3 class="text-base font-bold">No matching countries</h3>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Try clearing your search or switching policy/region filters.</p>
+      <button id="emptyResetBtn" class="mt-4 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">Show all countries</button>
+    </div>
+
+    <!-- Footer Disclaimer -->
+    <footer class="pt-6 pb-8 text-center text-xs text-slate-500 dark:text-slate-400 space-y-1.5 border-t border-slate-200 dark:border-slate-800/80">
+      <p>Data verified as of <strong>December 24, 2026</strong>. Always confirm entry deadlines (especially Mongolia's 2026 exemption and Thailand's 30-day rule) with official embassy/immigration portals before booking.</p>
+      <p class="text-[11px] opacity-75">Works offline after first visit once installed as a PWA.</p>
+    </footer>
+  </main>
+
+  <!-- Country Detail Modal -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/70 glass" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div id="detailCard" class="modal-enter w-full sm:max-w-xl bg-white dark:bg-navy-900 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700/80 max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-5">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span id="modalFlag" class="text-4xl leading-none shrink-0"></span>
+          <div class="min-w-0">
+            <h3 id="modalTitle" class="text-xl font-extrabold tracking-tight truncate"></h3>
+            <p id="modalSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="modalSaveBtn" class="p-2 rounded-full border border-slate-200 dark:border-slate-700 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition" title="Save to wishlist" aria-label="Save to wishlist"></button>
+          <button id="modalCloseBtn" class="p-2 rounded-full border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-navy-800 transition" aria-label="Close">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="modalBadges" class="flex flex-wrap gap-2"></div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-navy-800/80 border border-slate-200/80 dark:border-slate-700/70 space-y-1">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Husband · 🇫🇷 FR / 🇷🇺 RU</div>
+          <div id="modalHusband" class="text-sm font-bold text-slate-900 dark:text-white"></div>
+          <div id="modalHusbandSub" class="text-xs text-slate-500 dark:text-slate-400"></div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-navy-800/80 border border-slate-200/80 dark:border-slate-700/70 space-y-1">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Wife · 🇫🇷 FR / 🇺🇦 UA</div>
+          <div id="modalWife" class="text-sm font-bold text-slate-900 dark:text-white"></div>
+          <div id="modalWifeSub" class="text-xs text-slate-500 dark:text-slate-400"></div>
+        </div>
+      </div>
+
+      <div id="modalNotesBox" class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/50 space-y-1.5">
+        <div class="text-xs font-bold text-emerald-800 dark:text-emerald-300">Key Rules & 2026 Notes</div>
+        <p id="modalNotes" class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed"></p>
+      </div>
+
+      <div id="modalAlertsBox" class="hidden p-3.5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-700/50 text-xs text-amber-800 dark:text-amber-200 leading-relaxed"></div>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="modalCopyBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-navy-800 hover:bg-slate-200 dark:hover:bg-navy-700 border border-slate-200 dark:border-slate-700 transition">Copy summary</button>
+        <button id="modalDoneBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Passport Swap Cheat-Sheet Modal -->
+  <div id="tipsModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/70 glass" role="dialog" aria-modal="true" aria-labelledby="tipsTitle">
+    <div class="modal-enter w-full sm:max-w-lg bg-white dark:bg-navy-900 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700/80 max-h-[85vh] overflow-y-auto p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="tipsTitle" class="text-lg font-extrabold tracking-tight">When to Swap Passports</h3>
+        <button id="tipsCloseBtn" class="p-2 rounded-full border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-navy-800 transition" aria-label="Close">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Your French passports are strongest almost everywhere in Asia. These 5 countries are the only exceptions where Russian or Ukrainian citizenship wins:</p>
+      <div class="space-y-2.5 text-sm">
+        <div class="p-3 rounded-xl bg-sky-50 dark:bg-sky-950/35 border border-sky-200/80 dark:border-sky-800/50">
+          <div class="font-bold">🇦🇿 Azerbaijan — Use RU &amp; UA</div>
+          <div class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">Visa-free <strong>90 days/year</strong> vs. French 30-day eVisa. Enter by air or Baku–Tbilisi train (road borders closed through Jan 2, 2027).</div>
+        </div>
+        <div class="p-3 rounded-xl bg-sky-50 dark:bg-sky-950/35 border border-sky-200/80 dark:border-sky-800/50">
+          <div class="font-bold">🇰🇿 Kazakhstan — Use RU &amp; UA</div>
+          <div class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">Visa-free <strong>90 days within 180</strong> vs. French 30 days.</div>
+        </div>
+        <div class="p-3 rounded-xl bg-sky-50 dark:bg-sky-950/35 border border-sky-200/80 dark:border-sky-800/50">
+          <div class="font-bold">🇺🇿 Uzbekistan — Use RU &amp; UA</div>
+          <div class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">Visa-free <strong>90 days</strong> vs. French 30 days.</div>
+        </div>
+        <div class="p-3 rounded-xl bg-sky-50 dark:bg-sky-950/35 border border-sky-200/80 dark:border-sky-800/50">
+          <div class="font-bold">🇰🇬 Kyrgyzstan — Use RU (husband)</div>
+          <div class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">Russian passport gets <strong>90 days within 180</strong>; French tightened to 30 days within 60 in 2026.</div>
+        </div>
+        <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50">
+          <div class="font-bold">🇷🇺 Russia — Split Passports</div>
+          <div class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">Husband enters unlimited on <strong>RU passport</strong>; wife uses <strong>French passport</strong> for a 30-day eVisa.</div>
+        </div>
+      </div>
+      <div class="flex justify-end pt-1">
+        <button id="tipsFilterBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition">Show these countries</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-navy-900 dark:bg-white text-white dark:text-navy-900 text-xs font-semibold shadow-xl toast-enter"></div>
+
+  <script>
+    const COUNTRIES = [
+      // East Asia
+      { id: 'china', name: 'China', flag: '🇨🇳', region: 'East Asia', frStatus: 'vf', frDays: 30, frLabel: '30 days', bestStatus: 'vf', bestDays: 30, bestLabel: '30 days', advantage: 'same', rec: 'FR', husband: 'Visa-free · 30 days (FR or RU)', wife: 'Visa-free · 30 days (FR)', shortNote: 'Extended to Dec 31, 2028', notes: 'China extended its unilateral 30-day visa-free policy for French passport holders through December 31, 2028. Russian citizens also qualify for 30 days visa-free through Dec 31, 2028. Separate 240-hour visa-free transit exists for onward trips.', alert: 'Note: Tibet Autonomous Region still requires a separate Tibet Travel Permit.' },
+      { id: 'hong-kong', name: 'Hong Kong', flag: '🇭🇰', region: 'East Asia', frStatus: 'vf', frDays: 90, frLabel: '90 days', bestStatus: 'vf', bestDays: 90, bestLabel: '90 days', advantage: 'same', rec: 'FR', husband: 'Visa-free · 90 days (FR)', wife: 'Visa-free · 90 days (FR)', shortNote: 'Separate from mainland China', notes: 'Both French passports grant 90 days visa-free (separate immigration system from mainland China). At least 1 month passport validity on arrival.', alert: '' },
+      { id: 'japan', name: 'Japan', flag: '🇯🇵', region: 'East Asia', frStatus: 'vf', frDays: 90, frLabel: '90 days', bestStatus: 'vf', bestDays: 90, bestLabel: '90 days', advantage: 'same', rec: 'FR', husband: 'Visa-free · 90 days (FR)', wife: 'Visa-free · 90 days (FR)', shortNote: 'Passport only, no advance visa', notes: 'Both French passports receive 90 days visa-free for tourism. Fingerprinting and photo are taken on arrival.', alert: '' },
+      { id: 'macau', name: 'Macau', flag: '🇲🇴', region: 'East Asia', frStatus: 'vf', frDays: 90, frLabel: '90 days', bestStatus: 'vf', bestDays: 90, bestLabel: '90 days', advantage: 'same', rec: 'FR', husband: 'Visa-free · 90 days (FR)', wife: 'Visa-free · 90 days (FR)', shortNote: 'Separate from mainland China', notes: 'Both French passports receive 90 days visa-free. At least 1 month passport validity required.', alert: '' },
+      { id: 'mongolia', name: 'Mongolia', flag: '🇲🇳', region: 'East Asia', frStatus: 'vf', frDays: 30, frLabel: '30 days', bestStatus: 'vf', bestDays: 30, bestLabel: '30 days', advantage: 'same', rec: 'FR', husband: 'Visa-free · 30 days (FR/RU)', wife: 'Visa-free · 30 days (FR)', shortNote: 'Verify 2027 renewal after Dec 31', notes: 'France has a temporary 30-day tourist visa exemption running through December 31, 2026. Ukrainian citizens can stay up to 90 days with an official invitation.', alert: 'Check official Mongolian immigration portal before booking 2027 travel to confirm extension.' },
+      { id: 'south-korea', name: 'South Korea', flag: '🇰🇷', region: 'East Asia', frStatus: 'vf', frDays: 90, frLabel: '90 days', bestStatus: 'vf', bestDays: 90, bestLabel: '90 days', advantage: 'same', rec: 'FR', husband: 'Visa-free · 90 days (FR)', wife: 'Visa-free · 90 days (FR)', shortNote: 'K-ETA exempt through end of 2026', notes: 'French citizens receive 90 days visa-free. K-ETA electronic travel authorization is exempted through the end of 2026; check whether exemption renews in 2027.', alert: '' },
+      { id: 'taiwan', name: 'Taiwan', flag: '🇹🇼', region: 'East Asia', frStatus: 'vf', frDays: 90, frLabel: '90 days', bestStatus: 'vf', bestDays: 90, bestLabel: '90 days', advantage: 'same', rec: 'FR', husband: 'Visa-free · 90 days (FR)', wife: 'Visa-free · 90 days (FR)', shortNote: '6 months passport validity', notes: 'Both French passports qualify for 90 days visa-free. Passport must be valid for at least 6 months upon arrival.', alert: '' },
+
+      // Southeast Asia
+      { id: 'brunei', name: 'Brunei', flag: '🇧🇳', region: 'Southeast Asia', frStatus: 'vf', frDays: 90, frLabel: '90 days', bestStatus: 'vf', bestDays: 90, bestLabel: '90 days', advantage: 'same', rec: 'FR', husband: 'Visa-free · 90 days (FR)', wife: 'Visa-free · 90 days (FR)', shortNote: '6 months passport validity', notes: 'Reciprocal 90-day visa-free entry for French passport holders. Passport must be valid for at least 6 months.', alert: '' },
+      { id: 'cambodia', name: 'Cambodia', flag: '🇰🇭', region: 'Southeast Asia', frStatus: 'voa', frDays: 30, frLabel: '30 days', bestStatus: 'voa', bestDays: 30, bestLabel: '30 days', advantage: 'same', rec: 'FR', husband: 'VOA / eVisa · 30 days (FR)', wife: 'VOA / eVisa · 30 days (FR)', shortNote: '~$30 + $6 processing fee', notes: 'Visa on arrival (or eVisa in advance) for 30 days. Carry USD cash and a passport with 6 months validity.', alert: '' },
+      { id: 'indonesia', name: 'Indonesia', flag: '🇮🇩', region: 'Southeast Asia', frStatus: 'voa', frDays: 30, frLabel: '30 days', bestStatus: 'voa', bestDays: 30, bestLabel: '30 days', advantage: 'same', rec: 'FR', husband: 'VOA / e-VOA · 30 days (FR)', wife: 'VOA / e-VOA · 30 days (FR)', shortNote: 'IDR 500k · extendable once +30d', notes: 'Visa on arrival or online e-VOA costs IDR 500,000 (~€30 / $35) for 30 days. Extendable once inside Indonesia for another 30 days.', alert: '' },
+      { id: 'laos', name: 'Laos', flag: '🇱🇦', region: 'Southeast Asia', frStatus: 'voa', frDays: 30, frLabel: '30 days', bestStatus: 'voa', bestDays: 30, bestLabel: '30 days', advantage: 'same', rec: 'FR', husband: 'VOA / eVisa · 30 days (FR)', wife: 'VOA / eVisa · 30 days (FR)', shortNote: 'Major airports & select borders', notes: 'Available at Luang Prabang, Pakse, and Vientiane airports, Thai–Lao Friendship Bridges 1–4, and 7 major land border crossings. Carry 6 months validity.', alert: '' },
+      { id: 'malaysia', name: 'Malaysia', flag: '🇲🇾', region: 'Southeast Asia', frStatus: 'vf', frDays: 90, frLabel: '90 days', bestStatus: 'vf', bestDays: 90, bestLabel: '90 days', advantage: 'same', rec: 'FR', husband: 'Visa-free · 90 days (FR)', wife: 'Visa-free · 90 days (FR)', shortNote: 'Submit MDAC 3 days before', notes: '90 days visa-free for French citizens. You must submit the free Malaysia Digital Arrival Card (MDAC) online within 3 days before arrival. Sabah & Sarawak run separate entry stamps under the same visa.', alert: '' },
+      { id: 'philippines', name: 'Philippines', flag: '🇵🇭', region: 'Southeast Asia', frStatus: 'vf', frDays: 30, frLabel: '30 days', bestStatus: 'vf', bestDays: 30, bestLabel: '30 days', advantage: 'same', rec: 'FR', husband: 'Visa-free · 30 days (FR)', wife: 'Visa-free · 30 days (FR)', shortNote: '59-day eVisa also available', notes: '30 days visa-free on French passports with onward/return ticket and 6 months validity. A single- or multiple-entry eVisa for up to 59 days is also available.', alert: '' },
+      { id: 'singapore', name: 'Singapore', flag: '🇸🇬', region: 'Southeast Asia', frStatus: 'vf', frDays: 90, frLabel: '90 days', bestStatus: 'vf', bestDays: 90, bestLabel: '90 days', advantage: 'same', rec: 'FR', husband: 'Visa-free · 90 days (FR)', wife: 'Visa-free · 90 days (FR)', shortNote: '6 months passport validity', notes: 'Reciprocal 90-day visa-free entry for French citizens. Biometrics/iris scan at checkpoints.', alert: '' },
+      { id: 'thailand', name: 'Thailand', flag: '🇹🇭', region: 'Southeast Asia', frStatus: 'vf', frDays: 30, frLabel: '30 days', bestStatus: 'vf', bestDays: 30, bestLabel: '30 days', advantage: 'same', rec: 'FR', husband: 'Visa-free · 30 days (FR or RU)', wife: 'Visa-free · 30 days (FR or UA)', shortNote: 'Cut to 30d Sep 2026 · TDAC req.', notes: 'Thailand repealed its 60-day exemption on September 15, 2026. French, Ukrainian, and Russian (bilateral) passports all receive 30 days visa-free, extendable once for 30 days (1,900 THB). Complete the TDAC arrival card before entry.', alert: 'Land border visa-exempt entries are generally capped at 2 per calendar year.' },
+      { id: 'timor-leste', name: 'Timor-Leste', flag: '🇹🇱', region: 'Southeast Asia', frStatus: 'vf', frDays: 90, frLabel: '90 days', bestStatus: 'vf', bestDays: 90, bestLabel: '90 days', advantage: 'same', rec: 'FR', husband: 'Visa-free · 90 days / 180 (FR)', wife: 'Visa-free · 90 days / 180 (FR)', shortNote: '90 days within 180-day period', notes: 'Reciprocal 90 days within any 180-day period for French passport holders. 6 months validity required.', alert: '' },
+      { id: 'vietnam', name: 'Vietnam', flag: '🇻🇳', region: 'Southeast Asia', frStatus: 'vf', frDays: 45, frLabel: '45 days', bestStatus: 'vf', bestDays: 45, bestLabel: '45 days', advantage: 'same', rec: 'FR', husband: 'Visa-free · 45 days (FR or RU)', wife: 'Visa-free · 45 days (FR)', shortNote: '90-day eVisa also available', notes: 'Extended by 3 years under Vietnam’s March 2025 resolution for both France and Russia. Need longer? Apply for a 90-day single-entry eVisa online before arrival. Phú Quốc island has separate 30-day exemption.', alert: '' },
+
+      // South Asia
+      { id: 'bangladesh', name: 'Bangladesh', flag: '🇧🇩', region: 'South Asia', frStatus: 'voa', frDays: 30, frLabel: '30 days', bestStatus: 'voa', bestDays: 30, bestLabel: '30 days', advantage: 'same', rec: 'FR', husband: 'VOA · 30 days (FR)', wife: 'VOA · 30 days (FR)', shortNote: '~$50 cash on arrival', notes: 'Visa on arrival for 30 days at major international airports. Bring USD cash (~$50) and passport valid 6 months.', alert: '' },
+      { id: 'maldives', name: 'Maldives', flag: '🇲🇻', region: 'South Asia', frStatus: 'voa', frDays: 30, frLabel: '30 days', bestStatus: 'voa', bestDays: 30, bestLabel: '30 days', advantage: 'same', rec: 'FR', husband: 'Free VOA · 30 days (FR)', wife: 'Free VOA · 30 days (FR)', shortNote: 'Free on arrival · 1 mo validity', notes: 'Free 30-day tourist visa issued on arrival with confirmed hotel booking and onward ticket. At least 1 month passport validity.', alert: '' },
+      { id: 'nepal', name: 'Nepal', flag: '🇳🇵', region: 'South Asia', frStatus: 'voa', frDays: 90, frLabel: '90 days', bestStatus: 'voa', bestDays: 90, bestLabel: '90 days', advantage: 'same', rec: 'FR', husband: 'VOA · up to 90 days (FR)', wife: 'VOA · up to 90 days (FR)', shortNote: '$30 / $50 / $125 by stay tier', notes: 'Multiple-entry visa on arrival: USD 30 (15 days), USD 50 (30 days), or USD 125 (90 days). Pre-fill the online arrival form to save time at Kathmandu airport.', alert: '' },
+      { id: 'sri-lanka', name: 'Sri Lanka', flag: '🇱🇰', region: 'South Asia', frStatus: 'vf', frDays: 30, frLabel: '30 days', bestStatus: 'vf', bestDays: 30, bestLabel: '30 days', advantage: 'same', rec: 'FR', husband: 'Visa-free / ETA · 30 days (FR)', wife: 'Visa-free / ETA · 30 days (FR)', shortNote: 'Submit ETA online before flying', notes: '30-day tourist stay via ETA (eta.gov.lk). Verify whether your nationality qualifies for the current free-ETA list before travel.', alert: '' },
+
+      // Central Asia
+      { id: 'kazakhstan', name: 'Kazakhstan', flag: '🇰🇿', region: 'Central Asia', frStatus: 'vf', frDays: 30, frLabel: '30 days', bestStatus: 'vf', bestDays: 90, bestLabel: '90 days', advantage: 'ru-ua', rec: 'RU/UA', husband: '90 days / 180 (RU) · 30d (FR)', wife: '90 days / 180 (UA) · 30d (FR)', shortNote: '3× longer on RU/UA passports', notes: 'French passports get 30 days visa-free. Using Russian and Ukrainian passports unlocks up to 90 days within a 180-day period.', alert: 'Special permission required for Baikonur and Gvardeyskiy.' },
+      { id: 'kyrgyzstan', name: 'Kyrgyzstan', flag: '🇰🇬', region: 'Central Asia', frStatus: 'vf', frDays: 30, frLabel: '30 days', bestStatus: 'vf', bestDays: 90, bestLabel: '90 days (RU)', advantage: 'ru-ua', rec: 'RU (husband)', husband: '90 days / 180 (RU) · 30d/60 (FR)', wife: '30 days / 60 (FR) — check UA', shortNote: 'FR tightened to 30d/60 in 2026', notes: 'Kyrgyzstan tightened rules in 2026 for many Western nationalities to 30 days within a 60-day window (replacing flat 60 days). Russian citizens receive up to 90 days within 180 days.', alert: 'Verify exact current stay window for Ukrainian passport before planning stays over 30 days.' },
+      { id: 'tajikistan', name: 'Tajikistan', flag: '🇹🇯', region: 'Central Asia', frStatus: 'vf', frDays: 30, frLabel: '30 days', bestStatus: 'vf', bestDays: 30, bestLabel: '30 days', advantage: 'same', rec: 'FR', husband: 'Visa-free · 30 days (FR)', wife: 'Visa-free · 30 days (FR)', shortNote: '60-day eVisa also available', notes: '30 days visa-free for French citizens. A 60-day eVisa is also available and valid across all border points. Visiting Gorno-Badakhshan (Pamir) requires an OVIR/GBAO permit (+$20 with eVisa).', alert: '' },
+      { id: 'uzbekistan', name: 'Uzbekistan', flag: '🇺🇿', region: 'Central Asia', frStatus: 'vf', frDays: 30, frLabel: '30 days', bestStatus: 'vf', bestDays: 90, bestLabel: '90 days', advantage: 'ru-ua', rec: 'RU/UA', husband: '90 days (RU) · 30 days (FR)', wife: '90 days (UA) · 30 days (FR)', shortNote: '3× longer on RU/UA passports', notes: 'French citizens enter visa-free for 30 days. Russian and Ukrainian citizens enter visa-free for up to 90 days.', alert: '' },
+
+      // Caucasus
+      { id: 'armenia', name: 'Armenia', flag: '🇦🇲', region: 'Caucasus', frStatus: 'vf', frDays: 180, frLabel: '180 days', bestStatus: 'vf', bestDays: 180, bestLabel: '180 days', advantage: 'same', rec: 'FR', husband: 'Visa-free · 180 days (FR)', wife: 'Visa-free · 180 days (FR)', shortNote: 'Generous 6-month stay', notes: 'French passports allow 180 days visa-free within a 1-year period.', alert: '' },
+      { id: 'azerbaijan', name: 'Azerbaijan', flag: '🇦🇿', region: 'Caucasus', frStatus: 'evisa', frDays: 30, frLabel: '30d eVisa', bestStatus: 'vf', bestDays: 90, bestLabel: '90 days', advantage: 'ru-ua', rec: 'RU/UA', husband: 'Visa-free · 90d/yr (RU)', wife: 'Visa-free · 90d/yr (UA)', shortNote: 'No visa needed on RU/UA passports', notes: 'French passports need a 30-day eVisa. Using Russian and Ukrainian passports grants 90 days visa-free per calendar year. Register your address if staying over 15 days.', alert: 'Road border entry suspended through Jan 2, 2027—arrive by air or Baku–Tbilisi train.' },
+      { id: 'georgia', name: 'Georgia', flag: '🇬🇪', region: 'Caucasus', frStatus: 'vf', frDays: 365, frLabel: '1 year', bestStatus: 'vf', bestDays: 365, bestLabel: '1 year', advantage: 'same', rec: 'FR', husband: 'Visa-free · 1 year (FR)', wife: 'Visa-free · 1 year (FR)', shortNote: 'Longest stay in Asia · ID valid', notes: 'French citizens stay visa-free for up to 1 full year; a valid French national ID card is even accepted.', alert: '' },
+
+      // West Asia / Middle East
+      { id: 'bahrain', name: 'Bahrain', flag: '🇧🇭', region: 'Middle East', frStatus: 'voa', frDays: 14, frLabel: '14 days', bestStatus: 'voa', bestDays: 14, bestLabel: '14 days', advantage: 'same', rec: 'FR', husband: 'VOA / eVisa · 14 days (FR)', wife: 'VOA / eVisa · 14 days (FR)', shortNote: 'BD 5 · extendable +2 weeks', notes: 'Visa on arrival (approx. BD 5) or online eVisa for 14 days, extendable once for an additional 2 weeks.', alert: '' },
+      { id: 'israel', name: 'Israel', flag: '🇮🇱', region: 'Middle East', frStatus: 'eta', frDays: 90, frLabel: '90 days', bestStatus: 'eta', bestDays: 90, bestLabel: '90 days', advantage: 'same', rec: 'FR', husband: 'ETA-IL · 90 days (FR)', wife: 'ETA-IL · 90 days (FR)', shortNote: 'Submit ETA-IL online first', notes: 'French citizens need an approved ETA-IL electronic travel authorization (valid 2 years) before boarding for stays up to 90 days.', alert: '' },
+      { id: 'jordan', name: 'Jordan', flag: '🇯🇴', region: 'Middle East', frStatus: 'voa', frDays: 30, frLabel: '30 days', bestStatus: 'voa', bestDays: 30, bestLabel: '30 days', advantage: 'same', rec: 'FR', husband: 'VOA / eVisa · 30 days (FR)', wife: 'VOA / eVisa · 30 days (FR)', shortNote: '40 JOD · not Allenby Bridge', notes: 'Visa on arrival costs 40 JOD at most international airports and land crossings (excluding King Hussein / Allenby Bridge). 6 months passport validity required.', alert: '' },
+      { id: 'kuwait', name: 'Kuwait', flag: '🇰🇼', region: 'Middle East', frStatus: 'voa', frDays: 90, frLabel: '90 days', bestStatus: 'voa', bestDays: 90, bestLabel: '90 days', advantage: 'same', rec: 'FR', husband: 'VOA / eVisa · 90 days (FR)', wife: 'VOA / eVisa · 90 days (FR)', shortNote: 'No Israeli stamps allowed', notes: 'Visa on arrival or eVisa for up to 90 days on French passports. Requires 6 months validity.', alert: 'Entry is denied if your passport contains Israeli visas, stamps, or evidence of prior travel to Israel.' },
+      { id: 'lebanon', name: 'Lebanon', flag: '🇱🇧', region: 'Middle East', frStatus: 'voa', frDays: 30, frLabel: '30 days', bestStatus: 'voa', bestDays: 30, bestLabel: '30 days', advantage: 'same', rec: 'FR', husband: 'Free VOA · 30 days (FR)', wife: 'Free VOA · 30 days (FR)', shortNote: 'Free · extendable +2 months', notes: 'Free 30-day visa on arrival at Beirut Airport or land borders if you have a return ticket, local address/phone, and no Israeli stamps. Extendable by 2 months.', alert: 'Entry is denied if your passport shows any Israeli visa or stamp.' },
+      { id: 'oman', name: 'Oman', flag: '🇴🇲', region: 'Middle East', frStatus: 'vf', frDays: 14, frLabel: '14 days', bestStatus: 'vf', bestDays: 14, bestLabel: '14 days', advantage: 'same', rec: 'FR', husband: 'Visa-free · 14 days (FR)', wife: 'Visa-free · 14 days (FR)', shortNote: '30-day eVisa also available', notes: '14 days visa-free for French citizens (with confirmed hotel, health insurance, and return ticket). Longer stays up to 30 days require an eVisa.', alert: '' },
+      { id: 'palestine', name: 'Palestine', flag: '🇵🇸', region: 'Middle East', frStatus: 'vf', frDays: 90, frLabel: '90 days', bestStatus: 'vf', bestDays: 90, bestLabel: '90 days', advantage: 'same', rec: 'FR', husband: 'Visa-free via Israel · 90d (FR)', wife: 'Visa-free via Israel · 90d (FR)', shortNote: 'Follows Israeli ETA-IL rules', notes: 'Access follows Israel’s ETA-IL entry rules for French citizens. Sea entry to Gaza Strip is not permitted.', alert: '' },
+      { id: 'qatar', name: 'Qatar', flag: '🇶🇦', region: 'Middle East', frStatus: 'vf', frDays: 90, frLabel: '90 days', bestStatus: 'vf', bestDays: 90, bestLabel: '90 days', advantage: 'same', rec: 'FR', husband: 'Visa-free · 90 days (FR)', wife: 'Visa-free · 90 days (FR)', shortNote: 'Free · 3 mo validity req.', notes: '90 days visa-free on French passports (multiple-entry rules apply). At least 3 months passport validity required.', alert: '' },
+      { id: 'saudi-arabia', name: 'Saudi Arabia', flag: '🇸🇦', region: 'Middle East', frStatus: 'voa', frDays: 90, frLabel: '90 days', bestStatus: 'voa', bestDays: 90, bestLabel: '90 days', advantage: 'same', rec: 'FR', husband: 'VOA / eVisa · 90 days (FR)', wife: 'VOA / eVisa · 90 days (FR)', shortNote: 'SAR 535 incl. insurance', notes: 'Visa on arrival or eVisa valid for up to 90 days per visit (SAR 535 includes mandatory medical insurance).', alert: '' },
+      { id: 'turkey', name: 'Türkiye', flag: '🇹🇷', region: 'Middle East', frStatus: 'vf', frDays: 90, frLabel: '90 days', bestStatus: 'vf', bestDays: 90, bestLabel: '90 days', advantage: 'same', rec: 'FR', husband: 'Visa-free · 90d / 180 (FR)', wife: 'Visa-free · 90d / 180 (FR)', shortNote: 'French ID card also valid', notes: '90 days within any 180-day period. French citizens may even enter with a national ID card or passport expired within the last 5 years.', alert: '' },
+      { id: 'uae', name: 'UAE', flag: '🇦🇪', region: 'Middle East', frStatus: 'vf', frDays: 90, frLabel: '90 days', bestStatus: 'vf', bestDays: 90, bestLabel: '90 days', advantage: 'same', rec: 'FR', husband: 'Visa-free · 90d / 180 (FR)', wife: 'Visa-free · 90d / 180 (FR)', shortNote: '90 days within 180 days', notes: 'Reciprocal 90-day visa-free stay within any 180-day period for French passport holders. 6 months passport validity required.', alert: '' },
+
+      // Not Visa-Free / VOA (eVisa or Consular Visa)
+      { id: 'afghanistan', name: 'Afghanistan', flag: '🇦🇫', region: 'South Asia', frStatus: 'evisa', frDays: 0, frLabel: 'eVisa', bestStatus: 'evisa', bestDays: 0, bestLabel: 'eVisa', advantage: 'same', rec: 'FR', husband: 'eVisa required (KBL airport)', wife: 'eVisa required (KBL airport)', shortNote: 'Arrive via Kabul (KBL)', notes: 'Requires an advance eVisa; holders must enter via Kabul International Airport (KBL).', alert: '' },
+      { id: 'bhutan', name: 'Bhutan', flag: '🇧🇹', region: 'South Asia', frStatus: 'evisa', frDays: 0, frLabel: 'eVisa', bestStatus: 'evisa', bestDays: 0, bestLabel: 'eVisa', advantage: 'same', rec: 'FR', husband: 'eVisa + $100/day SDF (FR)', wife: 'eVisa + $100/day SDF (FR)', shortNote: '$100/person/night SDF', notes: 'Requires an eVisa approved before departure plus the Sustainable Development Fee of USD 100 per person per night.', alert: '' },
+      { id: 'india', name: 'India', flag: '🇮🇳', region: 'South Asia', frStatus: 'evisa', frDays: 30, frLabel: '30d eVisa', bestStatus: 'evisa', bestDays: 30, bestLabel: '30d eVisa', advantage: 'same', rec: 'FR', husband: 'eVisa · 30+ days (FR)', wife: 'eVisa · 30+ days (FR)', shortNote: '32 airports / 5 seaports', notes: 'e-Tourist Visa required in advance (30-day double entry, 1-year or 5-year options exist). Enter via 32 designated airports or 5 seaports. Apply twice max per year for 30-day eVisa.', alert: 'Certain border regions (e.g. Nagaland, parts of Sikkim/Andaman) require PAP/RAP permits.' },
+      { id: 'iran', name: 'Iran', flag: '🇮🇷', region: 'Middle East', frStatus: 'evisa', frDays: 30, frLabel: '30d eVisa', bestStatus: 'evisa', bestDays: 30, bestLabel: '30d eVisa', advantage: 'same', rec: 'FR', husband: 'eVisa · 30 days (FR)', wife: 'eVisa · 30 days (FR)', shortNote: 'Apply ≥2 days before arrival', notes: 'Apply on Iran’s MFA eVisa portal at least 2 days before flying and present the submission notice at the airport desk. Kish Island is visa-free.', alert: 'Refuses entry if your passport has an Israeli visa/stamp less than 12 months old.' },
+      { id: 'iraq', name: 'Iraq', flag: '🇮🇶', region: 'Middle East', frStatus: 'evisa', frDays: 60, frLabel: '60d eVisa', bestStatus: 'evisa', bestDays: 60, bestLabel: '60d eVisa', advantage: 'same', rec: 'FR', husband: 'eVisa · 60 days (FR)', wife: 'eVisa · 60 days (FR)', shortNote: 'EU VOA abolished in 2025', notes: 'Iraq abolished visa-on-arrival for EU nationals in March 2025—apply online via the official eVisa platform. Iraqi Kurdistan has a separate 30-day eVisa.', alert: '' },
+      { id: 'myanmar', name: 'Myanmar', flag: '🇲🇲', region: 'Southeast Asia', frStatus: 'evisa', frDays: 28, frLabel: '28d eVisa', bestStatus: 'evisa', bestDays: 28, bestLabel: '28d eVisa', advantage: 'same', rec: 'FR', husband: 'eVisa · 28 days (FR)', wife: 'eVisa · 28 days (FR)', shortNote: 'Tourist eVisa (28 days)', notes: 'Requires an online tourist eVisa (28 days) entered via Yangon, Nay Pyi Taw, or Mandalay airports or designated land borders.', alert: '' },
+      { id: 'north-korea', name: 'North Korea', flag: '🇰🇵', region: 'East Asia', frStatus: 'visa', frDays: 0, frLabel: 'Visa req.', bestStatus: 'visa', bestDays: 0, bestLabel: 'Visa req.', advantage: 'same', rec: 'FR', husband: 'Consular visa required', wife: 'Consular visa required', shortNote: 'Embassy visa + guided tour', notes: 'Advance visa required. Independent travel outside Pyongyang is prohibited without a government guide.', alert: '' },
+      { id: 'pakistan', name: 'Pakistan', flag: '🇵🇰', region: 'South Asia', frStatus: 'evisa', frDays: 90, frLabel: '90d eVisa', bestStatus: 'evisa', bestDays: 90, bestLabel: '90d eVisa', advantage: 'same', rec: 'FR', husband: 'Free eVisa · 90 days (FR)', wife: 'Free eVisa · 90 days (FR)', shortNote: 'Free online eVisa', notes: 'French citizens qualify for a free-of-charge online eVisa valid for up to 90 days.', alert: '' },
+      { id: 'russia', name: 'Russia', flag: '🇷🇺', region: 'Caucasus', frStatus: 'evisa', frDays: 30, frLabel: '30d eVisa', bestStatus: 'evisa', bestDays: 30, bestLabel: 'Split', advantage: 'ru-ua', rec: 'Split: RU / FR', husband: 'Unlimited (RU passport)', wife: 'eVisa · 30 days (FR passport)', shortNote: 'Husband RU · Wife FR eVisa', notes: 'Husband enters freely with no stay limit using his Russian passport. Wife should use her French passport to apply for a 30-day unified eVisa online.', alert: '' },
+      { id: 'syria', name: 'Syria', flag: '🇸🇾', region: 'Middle East', frStatus: 'evisa', frDays: 0, frLabel: 'eVisa', bestStatus: 'evisa', bestDays: 0, bestLabel: 'eVisa', advantage: 'same', rec: 'FR', husband: 'eVisa required (FR)', wife: 'eVisa required (FR)', shortNote: 'Apply online in advance', notes: 'Advance eVisa required before travel.', alert: '' },
+      { id: 'turkmenistan', name: 'Turkmenistan', flag: '🇹🇲', region: 'Central Asia', frStatus: 'evisa', frDays: 0, frLabel: 'eVisa', bestStatus: 'evisa', bestDays: 0, bestLabel: 'eVisa', advantage: 'same', rec: 'FR', husband: 'eVisa + agency req. (FR)', wife: 'eVisa + agency req. (FR)', shortNote: 'Tour agency sponsorship req.', notes: 'Turkmenistan launched an eVisa in October 2026, though approved travel agency sponsorship remains mandatory. Special permits apply for border towns.', alert: '' },
+      { id: 'yemen', name: 'Yemen', flag: '🇾🇪', region: 'Middle East', frStatus: 'visa', frDays: 0, frLabel: 'Visa req.', bestStatus: 'visa', bestDays: 0, bestLabel: 'Visa req.', advantage: 'same', rec: 'FR', husband: 'Consular visa required', wife: 'Consular visa required', shortNote: 'Embassy visa + special permits', notes: 'Advance consular visa required. Special permission needed for travel outside Sanaa or Aden.', alert: '' }
+    ];
+
+    const REGIONS = ['All', 'East Asia', 'Southeast Asia', 'South Asia', 'Central Asia', 'Caucasus', 'Middle East'];
+    const REGION_ORDER = { 'East Asia': 1, 'Southeast Asia': 2, 'South Asia': 3, 'Central Asia': 4, 'Caucasus': 5, 'Middle East': 6 };
+
+    const state = {
+      search: '',
+      region: 'All',
+      policy: 'all', // all | vf | voa | adv | saved | other
+      sort: 'stay',
+      mode: 'smart', // smart | french
+      saved: new Set(),
+      selectedId: null
+    };
+
+    try {
+      const raw = localStorage.getItem('asiaVisaSaved_v1');
+      if (raw) JSON.parse(raw).forEach((id) => state.saved.add(id));
+      const theme = localStorage.getItem('asiaVisaTheme_v1');
+      if (theme === 'light') document.documentElement.classList.remove('dark');
+      else document.documentElement.classList.add('dark');
+    } catch (_) {}
+
+    function persistSaved() {
+      try { localStorage.setItem('asiaVisaSaved_v1', JSON.stringify([...state.saved])); } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function getDisplayInfo(c) {
+      const useSmart = state.mode === 'smart';
+      const status = useSmart ? c.bestStatus : c.frStatus;
+      const days = useSmart ? c.bestDays : c.frDays;
+      const label = useSmart ? c.bestLabel : c.frLabel;
+      return { status, days, label };
+    }
+
+    function statusMeta(status) {
+      switch (status) {
+        case 'vf': return { text: 'Visa-Free', cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' };
+        case 'voa': return { text: 'Visa on Arrival', cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30' };
+        case 'eta': return { text: 'ETA Online', cls: 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30' };
+        case 'evisa': return { text: 'eVisa Req.', cls: 'bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700' };
+        default: return { text: 'Visa Req.', cls: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30' };
+      }
+    }
+
+    function renderKPIs() {
+      const counts = { vf: 0, voa: 0, adv: 0, saved: state.saved.size, other: 0 };
+      COUNTRIES.forEach((c) => {
+        const { status } = getDisplayInfo(c);
+        if (status === 'vf') counts.vf++;
+        else if (status === 'voa' || status === 'eta') counts.voa++;
+        else counts.other++;
+        if (c.advantage === 'ru-ua') counts.adv++;
+      });
+
+      const items = [
+        { key: 'vf', label: 'Visa-Free', val: counts.vf, accent: 'text-emerald-600 dark:text-emerald-400', ring: 'ring-emerald-500' },
+        { key: 'voa', label: 'VOA / ETA', val: counts.voa, accent: 'text-amber-600 dark:text-amber-400', ring: 'ring-amber-500' },
+        { key: 'adv', label: 'RU/UA Boost', val: counts.adv, accent: 'text-sky-600 dark:text-sky-400', ring: 'ring-sky-500' },
+        { key: 'saved', label: 'Saved Trips', val: counts.saved, accent: 'text-rose-600 dark:text-rose-400', ring: 'ring-rose-500' },
+        { key: 'other', label: 'eVisa / Visa', val: counts.other, accent: 'text-slate-600 dark:text-slate-300', ring: 'ring-slate-400' }
+      ];
+
+      const grid = document.getElementById('kpiGrid');
+      grid.innerHTML = items.map((it) => {
+        const active = state.policy === it.key;
+        return `
+          <button data-policy="${it.key}" class="text-left p-3.5 rounded-2xl bg-white dark:bg-navy-900 border transition shadow-sm hover:shadow ${active ? `ring-2 ${it.ring} border-transparent` : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'}">
+            <div class="text-2xl font-extrabold leading-none ${it.accent}">${it.val}</div>
+            <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-1.5">${it.label}</div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.policy;
+          state.policy = state.policy === p ? 'all' : p;
+          render();
+        });
+      });
+    }
+
+    function renderRegions() {
+      const container = document.getElementById('regionPills');
+      container.innerHTML = REGIONS.map((r) => {
+        const active = state.region === r;
+        return `<button data-region="${r}" class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${active ? 'bg-slate-900 text-white border-slate-900 dark:bg-emerald-500 dark:border-emerald-500 dark:text-white shadow-sm' : 'bg-white dark:bg-navy-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'}">${r}</button>`;
+      }).join('');
+      container.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.region = btn.dataset.region;
+          render();
+        });
+      });
+    }
+
+    function getFiltered() {
+      const q = state.search.trim().toLowerCase();
+      const filtered = COUNTRIES.filter((c) => {
+        if (state.region !== 'All' && c.region !== state.region) return false;
+        const { status } = getDisplayInfo(c);
+        if (state.policy === 'vf' && status !== 'vf') return false;
+        if (state.policy === 'voa' && status !== 'voa' && status !== 'eta') return false;
+        if (state.policy === 'adv' && c.advantage !== 'ru-ua') return false;
+        if (state.policy === 'saved' && !state.saved.has(c.id)) return false;
+        if (state.policy === 'other' && (status === 'vf' || status === 'voa' || status === 'eta')) return false;
+        if (q) {
+          const hay = `${c.name} ${c.region} ${c.shortNote} ${c.notes} ${c.rec}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (state.sort === 'name') return a.name.localeCompare(b.name);
+        if (state.sort === 'region') {
+          const rd = (REGION_ORDER[a.region] || 99) - (REGION_ORDER[b.region] || 99);
+          return rd !== 0 ? rd : a.name.localeCompare(b.name);
+        }
+        const da = getDisplayInfo(a).days;
+        const db = getDisplayInfo(b).days;
+        const ra = (getDisplayInfo(a).status === 'vf' ? 2 : getDisplayInfo(a).status === 'voa' || getDisplayInfo(a).status === 'eta' ? 1 : 0);
+        const rb = (getDisplayInfo(b).status === 'vf' ? 2 : getDisplayInfo(b).status === 'voa' || getDisplayInfo(b).status === 'eta' ? 1 : 0);
+        if (rb !== ra) return rb - ra;
+        if (db !== da) return db - da;
+        return a.name.localeCompare(b.name);
+      });
+      return filtered;
+    }
+
+    function heartSVG(filled) {
+      return filled
+        ? `<svg class="w-4 h-4 text-rose-500 fill-rose-500" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`
+        : `<svg class="w-4 h-4 text-slate-400 hover:text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>`;
+    }
+
+    function renderCards() {
+      const list = getFiltered();
+      const grid = document.getElementById('cardsGrid');
+      const empty = document.getElementById('emptyState');
+      const countEl = document.getElementById('resultCount');
+      const resetBtn = document.getElementById('resetFiltersBtn');
+
+      const hasFilter = state.search.trim() !== '' || state.region !== 'All' || state.policy !== 'all';
+      resetBtn.classList.toggle('hidden', !hasFilter);
+      countEl.textContent = `Showing ${list.length} of ${COUNTRIES.length} Asian countries & territories`;
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = list.map((c) => {
+        const { status, label } = getDisplayInfo(c);
+        const meta = statusMeta(status);
+        const isSaved = state.saved.has(c.id);
+        const boost = state.mode === 'smart' && c.advantage === 'ru-ua';
+        const recChip = boost
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30">Use ${c.rec}</span>`
+          : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-navy-800 text-slate-600 dark:text-slate-300">🇫🇷 FR</span>`;
+
+        return `
+          <article data-open="${c.id}" class="card-hover cursor-pointer group flex flex-col justify-between p-4 rounded-2xl bg-white dark:bg-navy-900 border ${boost ? 'border-sky-300/80 dark:border-sky-700/70' : 'border-slate-200/90 dark:border-slate-800'} shadow-sm hover:shadow-md hover:border-emerald-400/60 dark:hover:border-emerald-500/50">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="text-3xl leading-none shrink-0">${c.flag}</span>
+                  <div class="min-w-0">
+                    <h3 class="text-base font-bold leading-snug truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition">${c.name}</h3>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">${c.region}</div>
+                  </div>
+                </div>
+                <button data-save="${c.id}" class="p-1.5 -mr-1 -mt-1 rounded-full hover:bg-rose-50 dark:hover:bg-rose-500/15 transition shrink-0" aria-label="Save ${c.name}">
+                  ${heartSVG(isSaved)}
+                </button>
+              </div>
+
+              <div class="mt-4 flex items-baseline justify-between gap-2">
+                <div>
+                  <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-400">Max Stay</div>
+                  <div class="text-2xl font-extrabold tracking-tight leading-tight">${label}</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${meta.cls} shrink-0">${meta.text}</span>
+              </div>
+            </div>
+
+            <div class="mt-3.5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+              <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${c.shortNote}</p>
+              ${recChip}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-open]').forEach((card) => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('[data-save]')) return;
+          openModal(card.dataset.open);
+        });
+      });
+
+      grid.querySelectorAll('[data-save]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleSave(btn.dataset.save);
+        });
+      });
+    }
+
+    function toggleSave(id) {
+      if (state.saved.has(id)) {
+        state.saved.delete(id);
+        showToast('Removed from saved');
+      } else {
+        state.saved.add(id);
+        showToast('Saved to wishlist');
+      }
+      persistSaved();
+      render();
+      if (state.selectedId === id) {
+        document.getElementById('modalSaveBtn').innerHTML = heartSVG(state.saved.has(id));
+      }
+    }
+
+    function openModal(id) {
+      const c = COUNTRIES.find((x) => x.id === id);
+      if (!c) return;
+      state.selectedId = id;
+      const { status, label } = getDisplayInfo(c);
+      const meta = statusMeta(status);
+
+      document.getElementById('modalFlag').textContent = c.flag;
+      document.getElementById('modalTitle').textContent = c.name;
+      document.getElementById('modalSubtitle').textContent = `${c.region} · Max stay: ${label}`;
+      document.getElementById('modalSaveBtn').innerHTML = heartSVG(state.saved.has(id));
+
+      const badges = [`<span class="px-2.5 py-1 rounded-full text-xs font-semibold border ${meta.cls}">${meta.text}</span>`];
+      if (c.advantage === 'ru-ua') {
+        badges.push(`<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30">Recommended: ${c.rec}</span>`);
+      } else {
+        badges.push(`<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-navy-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Use French passports</span>`);
+      }
+      document.getElementById('modalBadges').innerHTML = badges.join('');
+
+      document.getElementById('modalHusband').textContent = c.husband;
+      document.getElementById('modalHusbandSub').textContent = c.advantage === 'ru-ua' ? 'Secondary passport gives best entry' : 'Standard EU rule applies';
+      document.getElementById('modalWife').textContent = c.wife;
+      document.getElementById('modalWifeSub').textContent = c.id === 'russia' ? 'Apply online before travel' : (c.advantage === 'ru-ua' && c.id !== 'kyrgyzstan' ? 'Secondary passport gives best entry' : 'Standard EU rule applies');
+      document.getElementById('modalNotes').textContent = c.notes;
+
+      const alertBox = document.getElementById('modalAlertsBox');
+      if (c.alert) {
+        alertBox.textContent = `Heads up: ${c.alert}`;
+        alertBox.classList.remove('hidden');
+      } else {
+        alertBox.classList.add('hidden');
+      }
+
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      state.selectedId = null;
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Summary copied')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Summary copied'); } catch (_) { showToast('Copy unavailable'); }
+      document.body.removeChild(ta);
+    }
+
+    function updateModeButtons() {
+      const smartBtn = document.getElementById('modeSmartBtn');
+      const frBtn = document.getElementById('modeFrenchBtn');
+      if (state.mode === 'smart') {
+        smartBtn.className = 'px-3 py-2 rounded-lg text-xs font-semibold transition bg-emerald-500 text-white shadow';
+        frBtn.className = 'px-3 py-2 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white';
+      } else {
+        frBtn.className = 'px-3 py-2 rounded-lg text-xs font-semibold transition bg-emerald-500 text-white shadow';
+        smartBtn.className = 'px-3 py-2 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white';
+      }
+    }
+
+    function resetAll() {
+      state.search = '';
+      state.region = 'All';
+      state.policy = 'all';
+      document.getElementById('searchInput').value = '';
+      render();
+    }
+
+    function render() {
+      updateModeButtons();
+      renderKPIs();
+      renderRegions();
+      renderCards();
+    }
+
+    // Events
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      renderCards();
+    });
+    document.getElementById('sortSelect').addEventListener('change', (e) => {
+      state.sort = e.target.value;
+      renderCards();
+    });
+    document.getElementById('modeSmartBtn').addEventListener('click', () => { state.mode = 'smart'; render(); });
+    document.getElementById('modeFrenchBtn').addEventListener('click', () => { state.mode = 'french'; render(); });
+    document.getElementById('resetFiltersBtn').addEventListener('click', resetAll);
+    document.getElementById('emptyResetBtn').addEventListener('click', resetAll);
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem('asiaVisaTheme_v1', isDark ? 'dark' : 'light'); } catch (_) {}
+    });
+
+    document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+    document.getElementById('modalDoneBtn').addEventListener('click', closeModal);
+    document.getElementById('modalSaveBtn').addEventListener('click', () => { if (state.selectedId) toggleSave(state.selectedId); });
+    document.getElementById('modalCopyBtn').addEventListener('click', () => {
+      const c = COUNTRIES.find((x) => x.id === state.selectedId);
+      if (!c) return;
+      copyText(`${c.flag} ${c.name} (${c.region})\nHusband: ${c.husband}\nWife: ${c.wife}\nNotes: ${c.notes}${c.alert ? ' | ' + c.alert : ''}`);
+    });
+    document.getElementById('detailModal').addEventListener('click', (e) => {
+      if (e.target.id === 'detailModal') closeModal();
+    });
+
+    document.getElementById('tipsBtn').addEventListener('click', () => document.getElementById('tipsModal').classList.remove('hidden'));
+    document.getElementById('tipsCloseBtn').addEventListener('click', () => document.getElementById('tipsModal').classList.add('hidden'));
+    document.getElementById('tipsModal').addEventListener('click', (e) => {
+      if (e.target.id === 'tipsModal') document.getElementById('tipsModal').classList.add('hidden');
+    });
+    document.getElementById('tipsFilterBtn').addEventListener('click', () => {
+      state.policy = 'adv';
+      state.region = 'All';
+      state.mode = 'smart';
+      document.getElementById('tipsModal').classList.add('hidden');
+      render();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal();
+        document.getElementById('tipsModal').classList.add('hidden');
+      }
+    });
+
+    // PWA Install Prompt
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.classList.remove('hidden');
+    });
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.classList.add('hidden');
+    });
+
+    // Service Worker Registration
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
